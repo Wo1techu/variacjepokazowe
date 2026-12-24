@@ -2,161 +2,51 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Fiszki włoskie</title>
-<meta name="claude:search" content="Fiszki do nauki włoskiego dla osób mówiących po polsku. Strona pokazuje zdanie po polsku, uczeń mówi i zapisuje je po włosku, odsłania odpowiedź i ocenia, czy pamiętał. Powtórki wracają w coraz dłuższych odstępach. Biała karta na czerwonym tle z ladą kawiarni. Inne nazwy: flashcards, powtórki, Anki.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#c3142d,#4b0914);--on:#fff;--card:light-dark(#fff,#240d12);--ink:light-dark(#2a0a10,#fdeeea);--soft:light-dark(#74484f,#d3a9ab);--line:light-dark(#ecd5d3,#51252c);--go:light-dark(#0b6b43,#7fd6a8);--goink:light-dark(#fff,#06281a);--bar:light-dark(#7d0b1c,#2c050c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--on);font:400 17px/1.5 Jost,Futura,"Century Gothic",sans-serif;overflow-x:clip}
-header,main,.all{width:100%;max-width:720px;margin-inline:auto;padding-inline:16px}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-top:24px}
-h1{font-size:32px;line-height:1.05;font-weight:600;margin:0}
-header p{margin:0}
-.track{height:6px;border-radius:3px;background:var(--bar);margin:14px 0}
-.track i{display:block;height:100%;width:0;border-radius:3px;background:#fff;transition:width .25s}
-.card{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(20px,5vw,36px);min-height:330px;display:flex;flex-direction:column}
-.card p{margin:0}
-.meta,.tip{color:var(--soft)}
-.meta{font-size:15px}
-.pl{font-size:clamp(28px,6.5vw,40px);line-height:1.15;font-weight:500;margin:8px 0 12px!important;text-wrap:balance}
-.ans{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
-.it{font-size:clamp(26px,6vw,36px);line-height:1.2;font-weight:600;color:var(--go);text-wrap:balance}
-.tip{margin-top:6px!important}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:22px}
-button{font-family:inherit;font-size:17px;font-weight:500;line-height:1.2;min-height:48px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:inherit;cursor:pointer}
-.acts button{flex:1 1 140px}
-button.main{background:var(--go);border-color:var(--go);color:var(--goink)}
-button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;min-height:48px;margin-top:8px}
-.under button{border-color:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
-.scene{display:block;overflow:visible;width:100%;height:190px;margin-top:auto}
-.floor{background:var(--bar);padding-bottom:32px}
-summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:500;text-decoration:underline;text-underline-offset:4px}
-.all h2{font-size:20px;font-weight:600;margin:20px 0 4px}
-.all dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
-.all dt,.all dd{margin:0;padding:8px 0;border-top:1px solid #ffffff38}
-.all dd{font-weight:600}
-@media(prefers-reduced-motion:reduce){.track i{transition:none}}
-</style>
+<title>ItalianoVero</title>
+<meta name="claude:search" content="Kurs włoskiego jako gra RPG: podróż przez 8 miast Włoch, 40 lekcji jako spotkania z ludźmi, pojedynki powtórkowe, fiszki z powtórkami w odstępach, 6 minigier, 4 poziomy trudności i plan nauki od A1 do B1.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#15110f">
+<meta name="description" content="Kurs włoskiego w formie gry: spacer po ośmiu włoskich miastach, 40 lekcji, powtórki i minigry.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;700&family=Cinzel:wght@400;700&display=swap&subset=latin-ext">
+<link rel="stylesheet" href="gra/styl.css">
 </head>
 <body>
-<header><h1>Fiszki włoskie</h1><p id="left"></p></header>
-<main>
-<div class="track"><i id="fill"></i></div>
-<section class="card" id="card" aria-live="polite">
-  <p class="meta" id="meta"></p>
-  <p class="pl" id="pl"></p>
-  <p class="tip" id="hint">Powiedz to po włosku na głos i zapisz w zeszycie. Potem sprawdź.</p>
-  <div class="ans" id="ans" hidden><p class="it" id="it" lang="it"></p><p class="tip" id="tip"></p></div>
-  <div class="acts">
-    <button class="main" id="show">Pokaż odpowiedź</button>
-    <button id="say" hidden>Posłuchaj</button>
-    <button id="no" hidden>Jeszcze nie</button>
-    <button class="main" id="yes" hidden>Umiem</button>
-    <button class="main" id="extra" hidden>Poćwicz jeszcze raz</button>
+<main id="swiat" tabindex="-1" aria-label="Świat gry. Wszystkie lekcje są też w menu Plan.">
+  <div id="game"></div>
+  <section id="where" class="stone" aria-label="Miejsce i zadanie">
+    <h2 id="tname"></h2><span id="treg"></span>
+    <button type="button" id="quest"></button>
+    <details><summary>Na dziś (nagroda: 40 monet)</summary><ul id="daily"></ul></details>
+  </section>
+  <div id="topr">
+    <canvas id="mini" width="164" height="164" role="img" aria-label="Minimapa"></canvas>
+    <div class="purse stone"><span><span id="coins">0</span> <small>monet</small></span><span><span id="streak">0</span> <small>dni z rzędu</small></span></div>
+    <div class="zoom"><button type="button" class="sq stone" id="vesp" data-ico="vespa" aria-label="Vespa" aria-pressed="false" hidden></button><button type="button" class="sq stone" id="zin" data-ico="plus" aria-label="Przybliż"></button><button type="button" class="sq stone" id="zout" data-ico="minus" aria-label="Oddal"></button></div>
   </div>
-</section>
-<div class="under"><button id="undo" hidden>Cofnij ocenę</button><button id="bees" hidden>Pobierz dawne wpisy z Pasieki</button></div>
+  <div id="banner" aria-live="polite"></div>
+  <button type="button" id="use" class="stone" hidden></button>
+  <nav id="dock" aria-label="Menu gry">
+    <div class="orb" id="orbx" title="Doświadczenie"><b id="lvl">1</b><small>poziom</small></div>
+    <div class="bar7 stone">
+      <button type="button" class="mb" data-m="map" data-ico="map"><span>Mapa</span></button>
+      <button type="button" class="mb" data-m="book" data-ico="book"><span>Zeszyt</span><b id="due" hidden></b></button>
+      <button type="button" class="mb" data-m="games" data-ico="dice"><span>Gry</span></button>
+      <button type="button" class="mb" data-m="plan" data-ico="plan"><span>Plan</span></button>
+      <button type="button" class="mb" data-m="album" data-ico="star"><span>Album</span></button>
+      <button type="button" class="mb" data-m="bag" data-ico="bag"><span>Plecak</span></button>
+      <button type="button" class="mb" data-m="settings" data-ico="gear"><span>Opcje</span></button>
+    </div>
+    <div class="orb" id="orbm" title="Pamięć: ile zwrotów nie czeka na powtórkę"><b id="memt">0%</b><small>pamięć</small></div>
+  </nav>
 </main>
-<svg class="scene" viewBox="225 0 400 190" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-  <rect x="-3000" y="158" width="7000" height="32" fill="var(--bar)"/>
-  <g><path d="M250 158l10-62h64l10 62z" fill="#aeb8be"/><path d="M300 96h24l10 62h-30z" fill="#87949c"/><rect x="256" y="88" width="72" height="10" fill="#6d7a82"/><path d="M260 88l-8-52h80l-8 52z" fill="#c6ced2"/><path d="M302 36h30l-8 52h-22z" fill="#9aa6ad"/><path d="M252 36l-16-6 8 22 10 0z" fill="#aeb8be"/><path d="M250 36q42-24 84 0z" fill="#87949c"/><circle cx="292" cy="20" r="7" fill="#2a0a10"/><path d="M332 40h28v46h-12V54h-14z" fill="#2a0a10"/></g>
-  <g><ellipse cx="428" cy="156" rx="50" ry="7" fill="#f1dcd6"/><path d="M394 108h68q0 44-34 44t-34-44z" fill="#fff"/><path d="M440 108h22q0 44-34 44 14-10 12-44z" fill="#ecd5d3"/><path d="M460 116q22-4 18 14-4 12-24 10" fill="none" stroke="#fff" stroke-width="7"/><ellipse cx="428" cy="108" rx="34" ry="7" fill="#5a2a17"/></g>
-  <g><path d="M512 154q-4-46 48-48 52 2 48 48-16 6-22-12-26-16-52 0-6 18-22 12z" fill="#e39a3f"/><path d="M540 110l-4 34M560 106v30M580 110l4 34M521 124l6 28M599 124l-6 28" stroke="#b86c1f" stroke-width="4" stroke-linecap="round"/></g>
-</svg>
-<div class="floor"><details class="all"><summary>Wszystkie zdania</summary><div id="list"></div></details></div>
-<script>
-{
-// [id, lekcja, polski, włoski, wskazówka] - id nie zmieniać, trzyma postęp
-const CARDS=[
-['quanto',2,'Ile to kosztuje?','Quanto costa?','quanto = ile, quando = kiedy'],
-['piano',2,'Czy może pan mówić wolniej?','Può parlare più piano, per favore?','può = pan/pani może, parlo = ja mówię'],
-['domani',2,'Jutro muszę pracować.','Domani devo lavorare.','po devo zawsze bezokolicznik'],
-['ieri',2,'Wczoraj zjedliśmy pizzę.','Ieri abbiamo mangiato la pizza.','mangiare łączy się z avere: abbiamo mangiato'],
-['dove',2,'Gdzie jest dworzec?','Dov’è la stazione?','è = jest, e = i'],
-['prego',2,'Proszę! (odpowiedź na „dziękuję”)','Prego!','gdy o coś prosisz: per favore'],
-['caffe',1,'Poproszę kawę i rogalik.','Vorrei un caffè e un cornetto, per favore.','vorrei = chciałbym / chciałabym'],
-['conto',1,'Poproszę rachunek.','Il conto, per favore.','co czytasz jak „ko”'],
-['polacco',2,'Jestem Polakiem.','Sono polacco.','narodowość małą literą; kobieta: polacca'],
-['fratello',2,'Mam brata i siostrę.','Ho un fratello e una sorella.','h w ho jest nieme'],
-['capisco',2,'Nie rozumiem.','Non capisco.','sco czytasz „sko”'],
-['capito',2,'Nie zrozumiałem. / Nie zrozumiałam.','Non ho capito.','capire → capito'],
-['pagare',2,'Czy mogę zapłacić?','Posso pagare?','posso + bezokolicznik'],
-['tavolo',2,'Chciałbym / chciałabym zarezerwować stolik.','Vorrei prenotare un tavolo.','vorrei + bezokolicznik'],
-['andato',2,'Poszedłem. / Poszłam.','Sono andato. / Sono andata.','ruch łączy się z essere, końcówka zależy od osoby'],
-['andati',2,'Poszliśmy.','Siamo andati.','liczba mnoga: -i'],
-['giorno',1,'Dzień dobry!','Buongiorno!','błon-DŻOR-no'],
-['sera',1,'Dobry wieczór!','Buonasera!','błona-SE-ra'],
-['grazie',1,'Dziękuję, do widzenia!','Grazie, arrivederci!','ci czytasz „czi”'],
-['chiamo',1,'Nazywam się…','Mi chiamo…','chi czytasz „ki”'],
-['pizza',1,'Poproszę pizzę.','Vorrei una pizza, per favore.','una, bo rodzaj żeński'],
-['birra',1,'Poproszę piwo.','Vorrei una birra, per favore.','una, bo rodzaj żeński'],
-['cena',1,'kolacja','la cena','ce czytasz „cze”: CZE-na'],
-['chiave',1,'klucz','la chiave','chi czytasz „ki”: KJA-we'],
-['natale',1,'Wesołych świąt!','Buon Natale!','błon na-TA-le'],
-];
-const GAP=[0,1,3,7,14,30,60],NEW=10,KEY='italiano.v1';
-const $=i=>document.getElementById(i),day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
-let db={c:{},n:{}};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.c)db={c:x.c,n:x.n||{}}}catch{}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
-let queue=[],done=0,open=false,extra=false,back=null,today=day();
-const plan=()=>{today=day();
-  const due=CARDS.filter(c=>db.c[c[0]]&&db.c[c[0]].d<=today);
-  const fresh=CARDS.filter(c=>!db.c[c[0]]).slice(0,Math.max(0,NEW-(db.n[today]||0)));
-  queue=[...due,...fresh];done=0;extra=false;open=false;back=null};
-const days=n=>n===1?'jutro':`za ${n} dni`;
-const fiszki=n=>n===1?'została 1 fiszka':(n%10>1&&n%10<5&&(n%100<12||n%100>14)?`zostały ${n} fiszki`:`zostało ${n} fiszek`);
-const voice=()=>{try{return speechSynthesis.getVoices().find(v=>/^it/i.test(v.lang))}catch{}};
-const draw=()=>{
-  const c=queue[0],end=!c;
-  $('left').textContent=end?'':fiszki(queue.length);
-  $('fill').style.width=100*done/Math.max(1,done+queue.length)+'%';
-  $('show').hidden=end||open;$('no').hidden=$('yes').hidden=$('ans').hidden=end||!open;
-  $('say').hidden=end||!open||!voice();$('extra').hidden=!end;$('undo').hidden=!back;
-  $('hint').hidden=!end&&open;
-  if(end){
-    const next=Math.min(...CARDS.map(k=>db.c[k[0]]?Math.max(today+1,db.c[k[0]].d):today+1));
-    $('meta').textContent='Koniec na dziś';$('pl').textContent='Bravo!';
-    $('hint').textContent=`Następna powtórka ${days(next-today)}. Dodatkowe ćwiczenie nie zmienia terminów.`;
-  }else{
-    const s=db.c[c[0]];
-    $('meta').textContent=`Lekcja ${c[1]}, ${extra?'dodatkowe ćwiczenie':s?'powtórka':'nowe zdanie'}`;
-    $('pl').textContent=c[2];$('it').textContent=c[3];$('tip').textContent=c[4];
-    $('hint').textContent='Powiedz to po włosku na głos i zapisz w zeszycie. Potem sprawdź.';
-  }
-};
-const rate=ok=>{
-  if(!open||!queue[0])return;
-  back=JSON.stringify({db,q:queue.map(c=>c[0]),done,extra});
-  const c=queue.shift(),id=c[0],s=db.c[id];
-  if(!extra){
-    if(!s)db.n={[today]:(db.n[today]||0)+1};
-    // pomyłka wraca w tej samej sesji i zaczyna odstępy od nowa
-    const b=ok?Math.min((s?s.b:0)+1,GAP.length-1):0;
-    db.c[id]={b,d:today+GAP[b]};save();
-  }
-  if(ok)done++;else queue.splice(Math.min(3,queue.length),0,c);
-  open=false;draw();$(queue.length?'show':'extra').focus({preventScroll:true});
-};
-const show=()=>{if(queue[0]){open=true;draw();$('yes').focus({preventScroll:true})}};
-$('show').onclick=show;$('yes').onclick=()=>rate(true);$('no').onclick=()=>rate(false);
-$('undo').onclick=()=>{const b=JSON.parse(back);db=b.db;queue=b.q.map(i=>CARDS.find(c=>c[0]===i));done=b.done;extra=b.extra;open=true;back=null;save();draw()};
-$('extra').onclick=()=>{queue=[...CARDS].sort(()=>Math.random()-.5);done=0;extra=true;open=false;back=null;draw()};
-$('say').onclick=()=>{try{const u=new SpeechSynthesisUtterance(queue[0][3]);u.lang='it-IT';u.voice=voice();u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
-addEventListener('keydown',e=>{if(e.key==='1')rate(false);if(e.key==='2')rate(true)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day()!==today){plan();draw()}});
-try{speechSynthesis.addEventListener('voiceschanged',draw)}catch{}
-$('list').innerHTML=[2,1].map(l=>`<h2>Lekcja ${l}</h2><dl>${CARDS.filter(c=>c[1]===l).map(c=>`<dt>${c[2]}</dt><dd lang="it">${c[3]}</dd>`).join('')}</dl>`).join('');
-// Pod tym adresem działała wcześniej Pasieka: jej wpisy zostają w przeglądarce i można je pobrać
-try{const old=localStorage.getItem('pasieka.v2')||localStorage.getItem('pasieka.v1');
-  if(old){$('bees').hidden=false;$('bees').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([old],{type:'application/json'}));a.download='pasieka-wpisy.json';a.click()}}}catch{}
-plan();draw();
-}
-</script>
+<div id="veil" hidden><div id="panel" class="panel" role="dialog" aria-modal="true" aria-label="Okno gry" tabindex="-1"></div></div>
+<div id="toasts" role="status"></div>
+<div id="load"><span id="loadt">Mgła się rozstępuje…</span></div>
+<noscript>Ta gra wymaga JavaScriptu.</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="gra/kurs1.js"></script><script src="gra/kurs2.js"></script><script src="gra/tresc.js"></script><script src="gra/slowa.js"></script>
+<script src="gra/swiat.js"></script><script src="gra/postacie.js"></script><script src="gra/miasta.js"></script><script src="gra/silnik.js"></script>
+<script src="gra/stan.js"></script><script src="gra/ui.js"></script>
 </body>
 </html>
