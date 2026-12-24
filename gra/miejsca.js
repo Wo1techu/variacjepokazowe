@@ -174,5 +174,5 @@ M.zamek={
 };
 // opisy do menu portalu i nagłówka; „to” to kierunek po włosku
 const PLACES=[{id:'zamek',name:'Il castello',to:'al castello',region:'Zamek i ogród',pl:'Chcę pojechać do zamku.',intro:'Pokoje bez dachów i ogród ze stawem: słowa z domu, kuchni, warsztatu i ogrodu.'},{id:'lochy',name:'Le segrete',to:'nelle segrete',region:'Lochy pod zamkiem',pl:'Chcę zejść do lochów.',intro:'Stwory z ciemności. Każdy cios to dobrze przypomniane słowo.'}];
-Object.assign(MIASTA,{PLACES,gap});
+Object.assign(MIASTA,{PLACES,gap,put,FLOOR});
 }

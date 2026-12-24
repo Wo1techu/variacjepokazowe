@@ -57,7 +57,7 @@ class Site{
     for(const[a,b,r]of this.def.plazas)for(let i=0;i<24;i++){const t=i/24*6.283;spots.push([a+Math.cos(t)*r,b+Math.sin(t)*r,Math.cos(t),Math.sin(t),0])}
     let n=0;for(const[x,z,nx,nz,rw]of spots){if(n>=max)break;for(let k=0;k<3;k++){const front=Math.abs(nx)>Math.abs(nz)?(nx<0?'x':'z'):(nz<0?'z':'x'),near=(nx>.5||nz>.5),c=cfg(R,x,z,front,near),w=c.w,d=c.d,ex=Math.abs(nx)>Math.abs(nz)?w/2:d/2,off=rw/2+ex+.75+k*.3,X=x+nx*off,Z=z+nz*off;
       if(!this.free(X,Z,w,d))continue;if(near&&c.fl>2&&!c.keepTall)c.fl=2;
-      if(c.make)c.make(this.g(X,Z),c);else house(this.g(X,Z),{...c,front});this.block(X,Z,w,d);this.homes.push([X,Z,w,d]);n++;break}}return n}
+      if(c.make)c.make(this.g(X,Z),c);else house(this.g(X,Z),{...c,front});this.block(X,Z,w,d);this.homes.push([X,Z,w,d,c.make?'':front]);n++;break}}return n}
   // czy mały przedmiot zmieści się w tym miejscu
   clear(x,z,r,road=.0){const h=this.def.h(x,z);if(h<-.05||h>.6||Math.abs(x)>28||Math.abs(z)>28||this.roadDist(x,z)<road)return false;for(const q of this.boxes)if(x>q[0]-r&&x<q[2]+r&&z>q[1]-r&&z<q[3]+r)return false;for(const[a,b,k]of[...this.circles,...this.keep])if(Math.hypot(a-x,b-z)<k+r+.1)return false;return true}
   // większe rekwizyty przy ulicach i placach, stawiane przed domami
@@ -84,7 +84,7 @@ class Site{
       if(!b){this.brak.push(k);continue}put.push(b);PUT[k](this.g(...b),r,...a);this.block(b[0],b[1],w0,d0)}}
   meadow(n,cols,snow){if(!snow)this.scatter(n*2.4,.15,(g,r)=>r()<.16?T.bloom(g,pick(r,cols||['#f0e8d6','#d8324a','#7a6fc0','#f0c33c'])):T.tuft(g,pick(r,['#6f8f3f','#839c4a','#5c7c36'])),{soft:1,road:.12,ext:34,max:5});this.scatter(46,.2,(g,r)=>{for(let i=0;i<3;i++)g.ball('rock',snow?'#8a8f9f':'#a09684',(r()-.5)*.6,.03,(r()-.5)*.6,.16+r()*.16,.12,.16,0)},{soft:1,road:-.45,ext:29,max:2})}
   // domy z dala od ulic, w wolnych miejscach
-  fill(cfg,n,ext=26){const R=this.R;let k=0;for(let i=0;i<n*60&&k<n;i++){const x=Math.round((R()*2-1)*ext*2)/2,z=Math.round((R()*2-1)*ext*2)/2,ff=this.B.paint?(R()<.5?'x':'z'):0,c=cfg(R,x,z,ff||'z',x+z>-6);if(c.fl>2&&x+z>-6)c.fl=2;if(!this.free(x,z,c.w,c.d,.5))continue;if(c.make)c.make(this.g(x,z),c);else house(this.g(x,z),{...c,front:ff||(R()<.5?'x':'z')});this.block(x,z,c.w,c.d);this.homes.push([x,z,c.w,c.d]);k++}return k}
+  fill(cfg,n,ext=26){const R=this.R;let k=0;for(let i=0;i<n*60&&k<n;i++){const x=Math.round((R()*2-1)*ext*2)/2,z=Math.round((R()*2-1)*ext*2)/2,ff=this.B.paint?(R()<.5?'x':'z'):0,c=cfg(R,x,z,ff||'z',x+z>-6);if(c.fl>2&&x+z>-6)c.fl=2;if(!this.free(x,z,c.w,c.d,.5))continue;const fr=ff||(c.make?'':R()<.5?'x':'z');if(c.make)c.make(this.g(x,z),c);else house(this.g(x,z),{...c,front:fr});this.block(x,z,c.w,c.d);this.homes.push([x,z,c.w,c.d,c.make?'':fr]);k++}return k}
   scatter(n,rad,draw,o={}){const R=this.R;let k=0;for(let i=0;i<n*14&&k<n;i++){const x=(o.cx||0)+(R()*2-1)*(o.ext||42),z=(o.cz||0)+(R()*2-1)*(o.ext||42),y=this.def.h(x,z);
       if(y<-.05||y>(o.max??9)||y<(o.min??-1)||this.roadDist(x,z)<(o.road??rad+.3))continue;let ok=true;for(const q of this.boxes)if(x>q[0]-rad&&x<q[2]+rad&&z>q[1]-rad&&z<q[3]+rad){ok=false;break}
       if(ok)for(const[a,b,r]of[...this.circles,...this.keep])if(Math.hypot(a-x,b-z)<r+rad){ok=false;break}if(!ok)continue;

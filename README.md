@@ -2,7 +2,7 @@
 
 Kurs włoskiego w formie gry RPG: https://wo1techu.github.io/variacjepokazowe/
 
-Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 6 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 194 słówek. Portal prowadzi też do zamku z ogrodem i do lochów, gdzie stwory pokonuje się znajomością słówek. Cały plan nauki jest w [PLAN.md](PLAN.md).
+Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 6 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 194 słówek. Portal prowadzi też do zamku z ogrodem i do lochów, gdzie stwory pokonuje się znajomością słówek. Do domów można wejść: w izbach czekają gospodarze i nowe rzeczy. W walce zmieniają się zadania (słowo, luka w zdaniu, szyk, słuch, rodzajnik, pary), a zegar premiuje szybkie odpowiedzi. Cały plan nauki jest w [PLAN.md](PLAN.md).
 
 Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://localhost:8000.
 
@@ -22,6 +22,8 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/malowane.js`, `gra/obrazy.js`, `gra/ludzie.js` | Malowane Ortisei i Wenecja: obrazy domów, rzeczy, zwierząt i ludzi ustawione w miejscu brył |
 | `gra/glos.js`, `gra/glosy.js`, `gra/glosy/*.mp3` | Głosy lektorów (ElevenLabs): odtwarzacz, indeks „tekst → plik, początek, długość” i nagrania. Ceny powyżej stu, opis bohatera i część czasów składa się z kawałków. Tekst bez nagrania czyta włoski głos przeglądarki, jeśli jest. Zmiana włoskiego zdania w treści wymaga nowego nagrania |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
+| `gra/wnetrza.js` | Izby za drzwiami domów: sześć rodzajów wnętrz |
+| `gra/malowane_stwory.js`, `gra/stwory_obrazy.js` | Malowane stwory i przeciwnicy z miast, po cztery klatki |
 | `vendor/three.min.js` | three.js r128 (licencja MIT) |
 
 ## Zmiany w treści

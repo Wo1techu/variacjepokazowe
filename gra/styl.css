@@ -132,3 +132,13 @@ em{font-style:normal;color:#ffe09a}.good b{color:var(--green)}.bad b,#ie{color:v
 .tx #where,.tx .bar7,.tx .panel,.tx #duel,.tx #wcard{border:12px solid;border-image:var(--frame) 30/12px/0 repeat;border-radius:0}.tx .panel>header{background:linear-gradient(#0004,#0008),var(--slate)}.tx .orb{border-color:#1a1512;box-shadow:0 0 0 3px #8f7a52,0 0 0 6px #241c17,0 6px 16px #000c}.tx #mini{box-shadow:0 0 0 3px #8f7a52,0 0 0 7px #2a221d,0 6px 16px #000c}
 .tx .parch{background:radial-gradient(ellipse at 50% 40%,#0000 55%,#6b431b88),var(--paper)}
 @media(max-width:760px){.tx .panel{border-width:8px 6px 6px;border-image-width:8px 6px 6px}.tx .bar7{border-width:6px 0 0;border-image:none;border-color:#5d5143}.tx #where,.tx #duel,.tx #wcard{border-width:8px;border-image-width:8px}}
+
+/* drzwi domów i wyjście z izby */
+.tag.door i:before,.tag.exit i:before{content:""}.tag.door i,.tag.exit i{width:16px;height:22px;border-radius:8px 8px 2px 2px;background:linear-gradient(90deg,#8a5a30,#6b4020);border:2px solid #e0c98a;box-shadow:0 1px 4px #000;margin-bottom:5px}.tag.exit span{opacity:1}
+
+/* zadania w walce */
+.czas{height:8px;margin:8px 0 2px;background:#0006;border:1px solid #7a6143;border-radius:4px;overflow:hidden}.czas[hidden]{display:none}.czas i{display:block;height:100%;width:100%;background:#7fb86a;transition:width .1s linear,background .3s}.czas[data-s=pol] i{background:#e0b04a}.czas[data-s=malo] i{background:#d8574a}
+#duel .zd{font-size:22px;line-height:1.35;font-weight:700}#duel .gap{color:var(--gold)}#duel .line{min-height:50px}#duel .line.right{outline:2px solid var(--green)}#duel .line.wrong{outline:2px solid var(--bad)}
+.pary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pary>div{display:grid;gap:6px;align-content:start}#duel .pary .opt{width:100%;min-height:44px;padding:6px 12px;font-size:18px}.pary .opt[aria-pressed=true]{border-color:var(--gold);background:#e3bd6633}
+.wdomu #mini{display:none}
+@media(max-width:760px){#duel .zd{font-size:19px}#duel .pary .opt{font-size:16px;padding:6px 8px}#duel .tile{padding:6px 9px}}

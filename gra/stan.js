@@ -4,7 +4,7 @@ const CARDS='italiano.v1',GAME='italiano.gra',GAP=[0,1,3,7,14,30,60],NEW=10,C=TR
 const day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},beasts:{},place:'',news:0,spots:true});
+const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},beasts:{},place:'',dom:null,news:0,spots:true,timer:true});
 const Z={day,GAP,db:{c:{},n:{}},g:fresh(),on:null,cloud:null};
 {const a=read(CARDS);if(a&&a.c)Z.db={c:a.c,n:a.n||{}};const b=read(GAME);if(b&&b.v)Z.g={...fresh(),...b}}
 let timer;

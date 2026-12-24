@@ -13,6 +13,9 @@ const SRED={bohater_przod:[.026,.04],bohater_tyl:[.031,.045],bohater_krok_przod:
   m.onBeforeCompile=s=>{p.onBeforeCompile(s);Object.assign(s.uniforms,u);s.fragmentShader='uniform sampler2D uMaska;uniform vec3 uTop,uBot,uSz;uniform float uJest;uniform vec2 uSr;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
     {vec3 k=smoothstep(.3,.7,texture2D(uMaska,vUv).rgb);float j=dot(diffuseColor.rgb,vec3(.3,.59,.11));vec2 c=min(j/uSr,vec2(2.6))*vec2(.42,.36)+.015;diffuseColor.rgb=mix(mix(diffuseColor.rgb,uTop*c.x,k.r),uBot*c.y,k.g*(1.-k.r));diffuseColor.rgb=mix(diffuseColor.rgb,uSz*(.12+min(pow(j/uSr.x,.5)*.42,1.1)),k.b*uJest);}`).replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=diffuseColor.rgb;')};
   m.customProgramCacheKey=()=>'ubior';return n=>{u.uMaska.value=maska(n);u.uSr.value.set(...SRED[n])}},MX={},maska=n=>MX[n]||(MX[n]=new THREE.TextureLoader().load(MASKI[n]));
+// Kroki wynikają z przebytej drogi, nie z czasu: tyle drogi na ekranie przypada na każdą klatkę.
+// Bohater: stopa stoi przez trzy klatki, czwarta to odbicie, w którym leci dalej.
+const DROGA={bohater:[.23,.23,.23,.74,.23,.23,.23,.74]},ROWNO=Array(8).fill(.33);
 const old=POSTACIE.person;
 POSTACIE.person=(l,mats,seed)=>{const w=old(l,mats,seed),k=key(l,seed);if(!k||!LUDZIE[k+'_przod'])return w;
   const H=WZ[k],g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),n=g.attributes.normal,uv=g.attributes.uv,U0=[...uv.array];for(let i=0;i<4;i++)n.setXYZ(i,0,.55,.83);
@@ -22,16 +25,17 @@ POSTACIE.person=(l,mats,seed)=>{const w=old(l,mats,seed),k=key(l,seed);if(!k||!L
   const g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute('uv',uv);const cp=new THREE.BufferAttribute(new Float32Array(12),3);g2.setAttribute('position',cp);
   const cm=new THREE.MeshBasicMaterial({map:m.map,color:0,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}),cien=new THREE.Mesh(g2,cm);cien.renderOrder=1;cien.frustumCulled=false;h.add(cien);
   for(const q of[w.body,w.head,w.legL,w.legR,w.armL,w.armR])q.traverse(o=>{if(o.isMesh)o.layers.disable(0)});
-  const pose=w.pose,krok=!!LUDZIE[k+'_krok_przod'];w.root.add(h);if(krok){tex(k+'_krok_przod');tex(k+'_krok_tyl');if(farba)for(const n in SRED)maska(n)}let fr=-1,cyk=0;
+  const pose=w.pose,krok=!!LUDZIE[k+'_krok_przod'];w.root.add(h);if(krok){tex(k+'_krok_przod');tex(k+'_krok_tyl');if(farba)for(const n in SRED)maska(n)}let fr=-1,cyk=0,lx=null,lz=0;
   w.pose=function(dt,speed,ride){pose.call(this,dt,speed,ride);const world=w.root.parent&&w.root.parent.type!=='Scene',cam=world?Math.PI/4:0,r=w.root.rotation.y-cam,back=world&&Math.cos(r)<-.05;
     // obraz stoi pionowo, więc rozciągamy go o skrót kamery
     const st=world?1.167:1,flip=Math.sin(r)>.02?-1:1,go=krok&&speed&&!ride;let M,cx=.5,hh=1,f=-1;
-    if(go){cyk+=dt*(k==='bohater'?14.5:6.6);f=Math.floor(cyk)%8;const q=MIARY[k+'_krok_'+(back?'tyl':'przod')];M=q.w;cx=q.cx;hh=q.h;m.map=m.emissiveMap=tex(k+'_krok_'+(back?'tyl':'przod'))}
+    const X=w.root.position.x,Z=w.root.position.z,dx=lx===null?0:X-lx,dz=lx===null?0:Z-lz;lx=X;lz=Z;let skok=0;
+    if(go){const T=DROGA[k]||ROWNO;let d=Math.min(.7,Math.hypot((dx-dz)*.707,(dx+dz)*.707*.62));if(cyk>=8)cyk=0;while(d>0){const i=Math.floor(cyk),l=(i+1-cyk)*T[i];if(d<l){cyk+=d/T[i];d=0}else{d-=l;cyk=(i+1)%8}}f=Math.min(7,Math.floor(cyk));if(T[f]>.5)skok=Math.sin((cyk-f)*Math.PI)*.09;const q=MIARY[k+'_krok_'+(back?'tyl':'przod')];M=q.w;cx=q.cx;hh=q.h;m.map=m.emissiveMap=tex(k+'_krok_'+(back?'tyl':'przod'))}
     else{cyk=0;m.map=m.emissiveMap=tex(k+(back&&LUDZIE[k+'_tyl']?'_tyl':'_przod'));M=back?MIARY[k].b:MIARY[k].w;cx=MIARY[k][back?'d':'c']||.5}
     if(farba)farba(k+(go?'_krok':'')+(back?'_tyl':'_przod'));
     if(f!==fr){fr=f;for(let i=0;i<4;i++)uv.setX(i,f<0?U0[i*2]:(f+U0[i*2])/8);uv.needsUpdate=true}
     const b=speed&&!go?Math.abs(Math.cos(this.t))*.07:0,br=1+(speed?0:Math.sin(this.t)*.006);
-    s.scale.set(H*hh*M*flip,H*hh*st*br,1);s.position.x=(.5-cx)*H*hh*M*flip;s.position.y=b+(ride?.75:0);
+    s.scale.set(H*hh*M*flip,H*hh*st*br,1);s.position.x=(.5-cx)*H*hh*M*flip;s.position.y=b+skok+(ride?.75:0);
     // stopa bliżej kamery jest na obrazie niżej, więc postać staje krok bliżej: ziemia i cień wypadają między stopami
     const e=world&&!ride?H*(go?(back?.075:.05):.045)/.52:0;s.position.z=e;cien.visible=world&&!ride;if(cien.visible){cm.map=m.map;const w=H*hh*M,z=-H*.34;cien.position.set(s.position.x,.05,e);cien.scale.set(1,1,1);cp.setXYZ(0,-w/2*flip+H*.42,0,z);cp.setXYZ(1,w/2*flip+H*.42,0,z);cp.setXYZ(2,-w/2*flip,0,0);cp.setXYZ(3,w/2*flip,0,0);cp.needsUpdate=true}s.rotation.z=speed&&!go?Math.sin(this.t)*.035:0;h.rotation.y=cam-w.root.rotation.y};
   w.pose(0,0);return w};
