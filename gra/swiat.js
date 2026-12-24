@@ -64,7 +64,7 @@ const patch=(m,see=true,extra)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,
    .replace('#include <fog_fragment>',`vec4 fw=texture2D(uFow,vec2((vWp.x+${H}.)/${MAP}.,1.-(vWp.z+${H}.)/${MAP}.));
      float gr=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
      gl_FragColor.rgb=mix(vec3(gr*.88,gr*.93,gr*1.04)*.92+vec3(.02,.025,.045),gl_FragColor.rgb,fw.g);
-     gl_FragColor.rgb=mix(gl_FragColor.rgb*.08+vec3(.03,.025,.05),gl_FragColor.rgb,fw.r);`);
+     gl_FragColor.rgb=mix(gl_FragColor.rgb*.2+vec3(.022,.02,.034),gl_FragColor.rgb,fw.r);`);
   if(extra)extra(s)};const key=(see?'p':'n')+(extra?extra.toString().length+m.uuid:'');m.customProgramCacheKey=()=>key;return m};
 
 /* ---------- paczki siatek ---------- */
@@ -84,7 +84,7 @@ const P={
   disc:(s=28)=>prim('disc'+s,()=>new THREE.CircleGeometry(.5,s).rotateX(-Math.PI/2)),
   annulus:(i=.8)=>prim('ann'+i,()=>new THREE.RingGeometry(.5*i,.5,36).rotateX(-Math.PI/2)),
 };
-const UVS={stone:.5,cobble:.25,slab:.25,plaster:.22,tile:.5,wood:.6,leaf:.55,rock:.2,plain:.5,snow:.2,glow:1,shingle:.5,thatch:.4,lead:1.3,leadlit:1.3,rubble:.24,cloth:.8,grass:.25};
+const UVS={stone:.5,cobble:.25,slab:.25,plaster:.22,tile:.5,wood:.6,leaf:.55,rock:.2,plain:.5,snow:.2,glow:1,shingle:.5,thatch:.4,lead:1.3,leadlit:1.3,rubble:.24,cloth:.8,rug:.36,rug2:.36,dirt:.25,grass:.25};
 const _v=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Color(),_e=new THREE.Euler(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_m=new THREE.Matrix4();
 class Batch{
   constructor(seed=1){this.b={};this.R=rng(seed);this.things=[];this.deep=0}
@@ -105,7 +105,7 @@ class Batch{
   build(mats){const g=new THREE.Group();for(const k in this.b){const t=this.b[k],q=new THREE.BufferGeometry();
     q.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(t.n,3));
     q.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(t.c,3));
-    const m=new THREE.Mesh(q,mats[k]);m.castShadow=m.receiveShadow=k!=='glow'&&k!=='leadlit';g.add(m)}return g}
+    const m=new THREE.Mesh(q,mats[k]);m.castShadow=m.receiveShadow=k!=='glow'&&k!=='leadlit';if(k==='spray')m.castShadow=false;g.add(m)}return g}
 }
 class Pen{
   constructor(B,M){this.B=B;this.M=M}
@@ -121,5 +121,5 @@ class Pen{
   half(m,c,x,y,z,w,h=w/2,s=12){return this.put(m,c,P.half(s),x,y,z,w,h*2,w)}
 }
 
-window.SWIAT={MAP,H,rng,hash,noise,fbm,lerp,clamp,smooth,TEX,textures,canvas,U,patch,Batch,Pen,P};
+window.SWIAT={MAP,H,rng,hash,noise,fbm,lerp,clamp,smooth,TEX,textures,make,grain,canvas,U,patch,Batch,Pen,P};
 }

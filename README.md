@@ -2,7 +2,7 @@
 
 Kurs włoskiego w formie gry RPG: https://wo1techu.github.io/variacjepokazowe/
 
-Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 6 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 130 słówek. Cały plan nauki jest w [PLAN.md](PLAN.md).
+Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 6 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 194 słówek. Portal prowadzi też do zamku z ogrodem i do lochów, gdzie stwory pokonuje się znajomością słówek. Cały plan nauki jest w [PLAN.md](PLAN.md).
 
 Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://localhost:8000.
 
@@ -18,6 +18,8 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/stan.js` | Zapis, powtórki, poziomy i kod do przenoszenia zapisu |
 | `gra/ui.js`, `gra/styl.css` | Okna, lekcje, pojedynki, gry, mapa |
 | `gra/silnik.js`, `gra/miasta.js`, `gra/budowle.js`, `gra/postacie.js`, `gra/swiat.js` | Świat 3D rysowany w całości kodem |
+| `gra/farby.js` | Faktury, liście, filtr obrazu i ramy okien |
+| `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
 | `vendor/three.min.js` | three.js r128 (licencja MIT) |
 
 ## Zmiany w treści

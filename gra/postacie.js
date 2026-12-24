@@ -6,7 +6,7 @@ const shade=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();
 const part=(mats,x,y,z,draw,seed)=>{const b=new Batch(seed);b.lamps=[];b.smoke=[];b.jets=[];draw(b.at());const g=b.build(mats);g.position.set(x,y,z);return g};
 const head=(g,l,skin)=>{const hair=l.hair,st=l.style,bc=l.beardc||hair;
   g.cyl('plain',skin,0,-.1,0,.2,.2,{s:10});g.orb('plain',skin,0,.24,0,.5,.54,.5);
-  for(const s of[-1,1]){g.orb('plain','#fff',s*.095,.27,.215,.1,.1,.06);g.orb('plain',l.eyes||'#3b2a1c',s*.095,.265,.24,.058,.07,.03);g.box('plain',shade(st==='łysy'?'#8a8a8a':hair,.75),s*.1,.345,.225,.11,.022,.03,0,0,s*-.12);g.orb('plain',skin,s*.25,.24,0,.08,.13,.1)}
+  for(const s of[-1,1]){g.orb('plain','#efe6da',s*.09,.275,.218,.085,.055,.05);g.orb('plain',l.eyes||'#3b2a1c',s*.09,.275,.24,.042,.05,.022);g.box('plain',shade(skin,.62),s*.09,.3,.232,.09,.012,.02);g.box('plain',shade(st==='łysy'?'#8a8a8a':hair,.75),s*.1,.345,.225,.11,.022,.03,0,0,s*-.12);g.orb('plain',skin,s*.25,.24,0,.08,.13,.1)}
   g.orb('plain',shade(skin,.93),0,.2,.255,.075,.1,.1);g.box('plain',l.sex==='f'?'#b0394a':'#8a4238',0,.085,.225,.13,.025,.03);
   for(const s of[-1,1])g.orb('plain',shade(skin,.96).replace(/^#(..)(..)(..)$/,(m,a,b,c)=>'#ec'+b+c),s*.15,.16,.19,.09,.05,.05);
   if(st!=='łysy'){g.half('plain',hair,0,.27,-.025,.56,.31);g.orb('plain',hair,0,.25,-.1,.5,.5,.38)}
@@ -14,7 +14,7 @@ const head=(g,l,skin)=>{const hair=l.hair,st=l.style,bc=l.beardc||hair;
   if(st==='warkocze')for(const s of[-1,1]){for(let i=0;i<4;i++)g.orb('plain',hair,s*(.25+i*.012),.1-i*.115,.04+i*.02,.13,.15,.13);g.orb('plain','#c3142d',s*.29,-.37,.1,.11)}
   if(st==='kok'){g.orb('plain',hair,0,.53,-.14,.25,.22);g.half('plain',hair,0,.29,.01,.55,.27)}
   if(st==='długie'){g.orb('plain',hair,0,.02,-.15,.5,.78,.26);for(const s of[-1,1])g.orb('plain',hair,s*.23,.05,-.02,.14,.6,.22)}
-  if(st==='kręcone')for(let i=0;i<20;i++){const a=i*2.4,h=i/20;g.ball('leaf',hair,Math.cos(a)*.24*Math.sqrt(1-h*h*.8),.28+h*.3,Math.sin(a)*.24*Math.sqrt(1-h*h*.8)-.06,.2,.2,.2,1)}
+  if(st==='kręcone')for(let i=0;i<20;i++){const a=i*2.4,h=i/20;g.ball('cloth',hair,Math.cos(a)*.24*Math.sqrt(1-h*h*.8),.28+h*.3,Math.sin(a)*.24*Math.sqrt(1-h*h*.8)-.06,.2,.2,.2,1)}
   if(st==='wąsy'||l.beard==='wąsy')for(const s of[-1,1])g.orb('plain',bc,s*.07,.125,.245,.16,.05,.05,0,0,s*-.25);
   if(st==='broda'||l.extra==='broda'||l.beard==='broda'||l.beard==='długa'){g.orb('plain',bc,0,.03,.12,.4,.28,.28);if(l.beard==='długa'){g.orb('plain',bc,0,-.12,.17,.34,.46,.2);g.orb('plain',bc,0,-.3,.18,.18,.26,.13)}g.orb('plain',bc,0,.125,.23,.22,.05,.07);g.box('plain','#8a4238',0,.085,.262,.1,.02,.02)}
   const e=l.extra;
@@ -58,12 +58,12 @@ const person=(l,mats,seed=7)=>{
     if(l.extra==='torba'){g.box('plain','#8a5a30',.36,-.35,.05,.14,.34,.3);g.box('plain',LEATHER,.36,-.12,.05,.16,.14,.31);g.box('plain',LEATHER,.05,.24,.18,.05,.75,.02,0,0,-.75)}
   },seed);
   const hd=part(mats,0,1.5,0,g=>head(g,l,skin),seed+1);
-  const leg=s=>part(mats,s*.115,.8,0,g=>{g.cyl('cloth',l.bottom,0,-.5,0,.16,.5,{s:9,t:1.2});g.cyl('plain',boot,0,-.74,0,.16,.36,{s:9,t:1.2});g.cyl('plain',shade(boot,1.35),0,-.41,0,.215,.07,{s:9});g.orb('plain',boot,0,-.73,.06,.19,.15,.36);g.box('plain',shade(boot,.6),0,-.795,.05,.18,.03,.34)},seed+2+s);
-  const arm=s=>part(mats,s*(f?.27:.32),1.36,0,g=>{g.orb('cloth',l.top,0,-.03,0,f?.16:.17);g.cyl('cloth',l.top,0,-.42,0,f?.17:.13,.44,{s:9,t:f?.85:1.25});g.cyl('cloth',f?lite:LEATHER,0,-.45,0,f?.19:.135,f?.05:.15,{s:9});g.orb('plain',skin,0,-.52,0,.13);
+  const leg=s=>part(mats,s*.115,.8,0,g=>{g.cyl('cloth',l.bottom,0,-.5,0,.19,.5,{s:9,t:1.2});g.cyl('plain',boot,0,-.74,0,.18,.36,{s:9,t:1.25});g.cyl('plain',shade(boot,1.35),0,-.41,0,.215,.07,{s:9});g.orb('plain',boot,0,-.73,.06,.19,.15,.36);g.box('plain',shade(boot,.6),0,-.795,.05,.18,.03,.34)},seed+2+s);
+  const arm=s=>part(mats,s*(f?.25:.285),1.36,0,g=>{g.orb('cloth',l.top,0,-.03,0,f?.18:.23,.2,f?.18:.23);g.cyl('cloth',l.top,0,-.42,0,f?.18:.16,.44,{s:10,t:f?.9:1.3});g.cyl('cloth',f?lite:LEATHER,0,-.45,0,f?.2:.165,f?.05:.15,{s:9});g.orb('plain',skin,0,-.52,.01,.11,.13,.12);
     if(s>0&&l.extra==='kij')g.cyl('wood','#6b4226',0,-1.3,.12,.05,1.7,{s:6});
     if(s>0&&l.extra==='szkicownik')g.box('plain','#f6eedd',0,-.62,.14,.04,.34,.44)},seed+4+s);
   const legL=leg(-1),legR=leg(1),armL=arm(-1),armR=arm(1);
-  root.add(body,hd,legL,legR,armL,armR);root.scale.setScalar(1.16);
+  root.add(body,hd,legL,legR,armL,armR);root.scale.set(1.1,1.32,1.1);hd.scale.set(.86,.73,.86);
   root.traverse(o=>{if(o.isMesh){o.castShadow=false}});
   return{root,body,head:hd,legL,legR,armL,armR,t:seed*1.7,
     pose(dt,speed,ride){this.t+=dt*(speed?9*Math.min(1.4,speed):1.6);const s=Math.sin(this.t),up=ride?.72+(speed?Math.abs(s)*.07:0):0;

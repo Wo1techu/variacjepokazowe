@@ -4,7 +4,7 @@ const CARDS='italiano.v1',GAME='italiano.gra',GAP=[0,1,3,7,14,30,60],NEW=10,C=TR
 const day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},news:0,spots:true});
+const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},beasts:{},place:'',news:0,spots:true});
 const Z={day,GAP,db:{c:{},n:{}},g:fresh(),on:null,cloud:null};
 {const a=read(CARDS);if(a&&a.c)Z.db={c:a.c,n:a.n||{}};const b=read(GAME);if(b&&b.v)Z.g={...fresh(),...b}}
 let timer;
@@ -12,7 +12,7 @@ Z.save=()=>{Z.g.t=Date.now();write(CARDS,Z.db);write(GAME,Z.g);Z.on?.();if(Z.clo
 Z.quiet=()=>write(GAME,Z.g);
 // Łączenie dwóch zapisów: nic, czego się nauczyłeś, nie ginie
 Z.merge=(g,db)=>{const a=Z.g,newer=(g.t||0)>(a.t||0),r={...fresh(),...(newer?a:g),...(newer?g:a)};
-  for(const k of['done','boss','finds','own','best','notes','seen','chest','asks']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
+  for(const k of['done','boss','finds','own','best','notes','seen','chest','asks','beasts']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
   for(const k in r.best)r.best[k]=Math.max(a.best?.[k]||0,g.best?.[k]||0);for(const k in r.seen)r.seen[k]=[...new Set([...(a.seen?.[k]||'').split(','),...(g.seen?.[k]||'').split(',')].filter(Boolean))].join();
   r.xp=Math.max(a.xp,g.xp||0);r.t=Math.max(a.t,g.t||0);r.intro=a.intro||g.intro;const s=a.streak,q=g.streak||s;r.streak=(q.d||0)>s.d||((q.d||0)===s.d&&q.n>s.n)?{...q}:{...s};r.streak.best=Math.max(s.best,q.best||0);r.words={...a.words};for(const id in g.words||{}){const x=g.words[id],y=r.words[id];if(okWord(id,x)&&(!y||last2(x)>last2(y)||(last2(x)===last2(y)&&x.b>y.b)))r.words[id]={b:x.b,t:x.t}}r.news=Math.max(a.news||0,g.news||0);r.look=r.look||a.look||g.look||null;Z.g=r;
   for(const id in db?.c||{}){const x=db.c[id],y=Z.db.c[id];if(!C[id]||!Number.isFinite(x?.d)||!Number.isFinite(x?.b))continue;const last=v=>v.d-GAP[v.b];if(!y||last(x)>last(y)||(last(x)===last(y)&&x.b>y.b))Z.db.c[id]={b:x.b,d:x.d}}
@@ -64,7 +64,7 @@ Z.import=txt=>{const m=String(txt).replace(/\s+/g,'').match(/ITALIANO1\.([A-Za-z
   if(!x.g||!x.c)throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.');Z.merge(clean(x.g),{c:unpack(x.c),n:x.n||{}});Z.save()};
 const unpack=c=>{const o={};for(const k in c){const id=/^\d+\./.test(k)?'l'+k.replace('.','-'):k,s=String(c[k]);o[id]={b:Math.min(6,parseInt(s[0],36)||0),d:20000+(parseInt(s.slice(1),36)||0)}}return o};
 // Cudzy lub uszkodzony kod nie może wstawić do gry niczego poza oczekiwanymi typami
-const clean=g=>{const f=fresh(),o={};for(const k in f){const v=g[k];if(v==null||typeof v!==typeof f[k]&&f[k]!==null)continue;o[k]=v}o.name=String(o.name||'').slice(0,24);for(const k of['xp','coins','hero','level','t'])o[k]=Math.max(0,Number(o[k])||0);if(!TRESC.towns.some(t=>t.id===o.town))o.town='ortisei';o.v=1;const w={};for(const id in o.words||{})if(okWord(id,o.words[id]))w[id]={b:o.words[id].b,t:Math.min(o.words[id].t,Date.now()+WG[7])};o.words=w;if(o.look){const l={};for(const k of['sex','hs','bs','sk','hc','bc','top','bot'])if(Number.isInteger(o.look[k]))l[k]=o.look[k];o.look=l}return o};
+const clean=g=>{const f=fresh(),o={};for(const k in f){const v=g[k];if(v==null||typeof v!==typeof f[k]&&f[k]!==null)continue;o[k]=v}o.name=String(o.name||'').slice(0,24);for(const k of['xp','coins','hero','level','t'])o[k]=Math.max(0,Number(o[k])||0);if(!TRESC.towns.some(t=>t.id===o.town))o.town='ortisei';if(!['','zamek','lochy'].includes(o.place))o.place='';o.v=1;const w={};for(const id in o.words||{})if(okWord(id,o.words[id]))w[id]={b:o.words[id].b,t:Math.min(o.words[id].t,Date.now()+WG[7])};o.words=w;if(o.look){const l={};for(const k of['sex','hs','bs','sk','hc','bc','top','bot'])if(Number.isInteger(o.look[k]))l[k]=o.look[k];o.look=l}return o};
 Z.reset=async()=>{clearTimeout(timer);Z.g=fresh();Z.db={c:{},n:{}};write(CARDS,Z.db);write(GAME,Z.g);if(Z.cloud)try{await send()}catch{}};
 
 /* ---------- zapis w projekcie (tylko w wersji na claude.ai) ---------- */

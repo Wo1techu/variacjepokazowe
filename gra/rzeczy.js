@@ -133,12 +133,76 @@ marrone|marrone|brązowy||Cerco una borsa marrone.|Szukam brązowej torby.
 viola|viola|fioletowy||L'uva è viola.|Winogrona są fioletowe.
 arancione|arancione|pomarańczowy||La zucca è arancione.|Dynia jest pomarańczowa.
 grigio|grigio|szary||Oggi il cielo è grigio.|Dziś niebo jest szare.
+letto|il letto|łóżko||Vorrei una camera con due letti.|Chcę pokój z dwoma łóżkami.
+cuscino|il cuscino|poduszka|p|Mi porta un altro cuscino?|Przyniesie mi pan/pani drugą poduszkę?
+coperta|la coperta|koc|p|Ho freddo, mi serve una coperta.|Zimno mi, potrzebuję koca.
+armadio|l'armadio|szafa||I vestiti sono nell'armadio.|Ubrania są w szafie.
+tappeto|il tappeto|dywan||Il cane dorme sul tappeto.|Pies śpi na dywanie.
+poltrona|la poltrona|fotel||Questa poltrona è comoda.|Ten fotel jest wygodny.
+libreria|la libreria|regał z książkami, księgarnia||C'è una libreria qui vicino?|Czy jest tu w pobliżu księgarnia?
+quadro|il quadro|obraz|p|Chi ha dipinto questo quadro?|Kto namalował ten obraz?
+lampada|la lampada|lampa|p|La lampada non funziona.|Lampa nie działa.
+orologio|l'orologio|zegar, zegarek||L'orologio è avanti di cinque minuti.|Zegar spieszy się o pięć minut.
+tazza|la tazza|filiżanka, kubek|p|Una tazza di tè, per favore.|Poproszę filiżankę herbaty.
+forchetta|la forchetta|widelec|p|Mi manca la forchetta.|Brakuje mi widelca.
+coltello|il coltello|nóż|p|Mi porta un coltello?|Przyniesie mi pan/pani nóż?
+cucchiaio|il cucchiaio|łyżka|p|Il cucchiaio è sul tavolo.|Łyżka jest na stole.
+padella|la padella|patelnia|p|La padella è calda.|Patelnia jest gorąca.
+latte|il latte|mleko|p|Prendo un caffè con un po' di latte.|Wezmę kawę z odrobiną mleka.
+burro|il burro|masło|p|Pane, burro e marmellata.|Chleb, masło i dżem.
+zuppa|la zuppa|zupa|p|La zuppa è troppo calda.|Zupa jest za gorąca.
+cipolla|la cipolla|cebula|p|Senza cipolla, per favore.|Bez cebuli, proszę.
+aglio|l'aglio|czosnek|p|C'è l'aglio in questo piatto?|Czy w tym daniu jest czosnek?
+carota|la carota|marchewka|p|Compro un chilo di carote.|Kupuję kilogram marchewki.
+patata|la patata|ziemniak|p|Il pollo con le patate, per favore.|Poproszę kurczaka z ziemniakami.
+salsiccia|la salsiccia|kiełbasa|p|La salsiccia è piccante.|Kiełbasa jest ostra.
+torta|la torta|tort, ciasto|p|Ho fatto una torta di mele.|To moje ciasto z jabłkami.
+sega|la sega|piła|p|La sega taglia il legno.|Piła tnie drewno.
+chiodo|il chiodo|gwóźdź|p|Il quadro è appeso a un chiodo.|Obraz wisi na gwoździu.
+pinza|la pinza|szczypce|p|Mi passi la pinza?|Podasz mi szczypce?
+pennello|il pennello|pędzel|p|Il pittore usa il pennello.|Malarz używa pędzla.
+oro|l'oro|złoto||L'anello è d'oro.|Pierścionek jest ze złota.
+moneta|la moneta|moneta|p|Ha una moneta da un euro?|Ma pan/pani monetę jedno euro?
+corona|la corona|korona|p|Il re porta la corona.|Król nosi koronę.
+anello|l'anello|pierścionek|p|Che bell'anello!|Jaki piękny pierścionek!
+collana|la collana|naszyjnik|p|Vorrei vedere quella collana.|Chcę zobaczyć tamten naszyjnik.
+gemma|la gemma|klejnot|p|La gemma è verde.|Klejnot jest zielony.
+rosa|la rosa|róża|p|Una rosa per te.|Róża dla ciebie.
+ciliegio|il ciliegio|drzewo wiśniowe, czereśnia||Il ciliegio è in fiore.|Wiśnia kwitnie.
+laghetto|il laghetto|staw||Ci sono i pesci nel laghetto.|W stawie są ryby.
+anatra|l'anatra|kaczka||L'anatra nuota nel laghetto.|Kaczka pływa w stawie.
+rana|la rana|żaba||La rana salta nell'acqua.|Żaba skacze do wody.
+farfalla|la farfalla|motyl||La farfalla è sul fiore.|Motyl siedzi na kwiatku.
+erba|l'erba|trawa||Non calpestare l'erba.|Nie deptać trawy.
+annaffiatoio|l'annaffiatoio|konewka|p|L'annaffiatoio è pieno d'acqua.|Konewka jest pełna wody.
+rastrello|il rastrello|grabie|p|Il rastrello è vicino al muro.|Grabie są przy murze.
+pala|la pala|łopata|p|Mi serve una pala per la neve.|Potrzebuję łopaty do śniegu.
+clessidra|la clessidra|klepsydra||La clessidra misura il tempo.|Klepsydra mierzy czas.
+ape|l'ape|pszczoła||L'ape fa il miele.|Pszczoła robi miód.
+coniglio|il coniglio|królik||Il coniglio mangia la carota.|Królik je marchewkę.
+portale|il portale|portal||Il portale è magico.|Portal jest magiczny.
+lanterna|la lanterna|latarnia, lampion|p|Accendi la lanterna, è buio.|Zapal latarnię, jest ciemno.
+osso|l'osso|kość|p|Il cane ha un osso.|Pies ma kość.
+teschio|il teschio|czaszka||C'è un teschio sulla porta.|Na drzwiach jest czaszka.
+catena|la catena|łańcuch|p|La catena della bici è rotta.|Łańcuch roweru jest zepsuty.
+gabbia|la gabbia|klatka||La gabbia è vuota.|Klatka jest pusta.
+ragnatela|la ragnatela|pajęczyna||C'è una ragnatela in bagno.|W łazience jest pajęczyna.
+fungo|il fungo|grzyb|p|Una pizza ai funghi.|Pizza z grzybami.
+topo|il topo|mysz, szczur||C'è un topo in cucina!|W kuchni jest mysz!
+ragno|il ragno|pająk||Ho paura dei ragni.|Boję się pająków.
+pipistrello|il pipistrello|nietoperz||Il pipistrello dorme di giorno.|Nietoperz śpi w dzień.
+lupo|il lupo|wilk||In bocca al lupo!|Powodzenia! (dosłownie: w paszczy wilka)
+serpente|il serpente|wąż||Attenzione, un serpente!|Uwaga, wąż!
+scheletro|lo scheletro|szkielet||Lo scheletro ha una spada.|Szkielet ma miecz.
+fantasma|il fantasma|duch||Il castello ha un fantasma.|Zamek ma swojego ducha.
+orso|l'orso|niedźwiedź||L'orso ha fame.|Niedźwiedź jest głodny.
+drago|il drago|smok||Il drago custodisce il tesoro.|Smok strzeże skarbu.
 `;
 const W={},ORDER=[];
 for(const l of TXT.trim().split('\n')){const[id,it,pl,f,ex,exPl]=l.split('|');W[id]={id,it,pl,carry:f.includes('p'),many:f.includes('m'),ex,exPl};ORDER.push(id)}
 // Rodzaj po rodzajniku: kolor w dzienniku pomaga zapamiętać il/la
-const FEM=new Set('insegna arancia uva ascia ancora incudine'.split(' '));
-for(const id of ORDER){const w=W[id],a=w.it.split(/[ ']/)[0];w.me=ORDER.indexOf(id)>=ORDER.indexOf('pelle');w.g=!w.it.includes(' ')&&!w.it.includes("'")?'':a==='la'||(a==='l'&&FEM.has(id))?'f':'m'}
+const FEM=new Set('insegna arancia uva ascia ancora incudine erba anatra ape'.split(' '));
+for(const id of ORDER){const w=W[id],a=w.it.split(/[ ']/)[0];w.g=!w.it.includes(' ')&&!w.it.includes("'")?'':a==='la'||(a==='l'&&FEM.has(id))?'f':'m'}
 // Prośby mieszkańców. {x} to rzeczownik z rodzajnikiem określonym.
 const CARRY=[['Mi porti {x}, per favore.','Proszę mi przynieść:'],['Mi serve {x}.','Potrzebuję:'],['Potrebbe portarmi {x}?','Czy może mi pan/pani przynieść:'],['Mi dia {x}, per favore.','Proszę mi podać:'],['Vorrei {x}, grazie.','Poproszę:']];
 const FIXED=[["Dov'è {x}?",'Gdzie jest:'],['Sto cercando {x}.','Szukam:'],['Mi fa vedere {x}?','Pokaże mi pan/pani:'],['Non trovo {x}. Mi aiuta?','Nie mogę znaleźć:']];
