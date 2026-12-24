@@ -3,8 +3,10 @@
 const G=window.GLOSY||{},files=new Map(),plan=new Map();let ac,src,turn=0;
 const key=t=>t.replace(/’/g,"'").toLowerCase().replace(/[^\p{L}\p{N}' ]/gu,' ').replace(/\s+/g,' ').trim();
 // Zdanie bez własnego nagrania składamy z nagranych kawałków, np. „Mi porti” + „la chiave” + „per favore”
-const split=k=>{if(G[k])return[k];const w=k.split(' '),out=[];
-  for(let i=0;i<w.length;){let j=w.length;while(j>i&&!G[w.slice(i,j).join(' ')])j--;if(j===i||out.length>4)return null;out.push(w.slice(i,j).join(' '));i=j}return out};
+// Liczba powyżej stu, pisana łącznie: „centoventitré” = „cento” + „ventitré”
+const number=w=>{const m=/^(.*?mila|mille|.*?cento)(.*)$/.exec(w);if(!m||!m[2]||!G[m[1]])return null;const r=m[2]==='tré'?'tre':m[2],q=G[r]?[r]:number(r);return q&&[m[1],...q]};
+const split=k=>{if(G[k])return[k];const w=k.split(' ').flatMap(x=>G[x]?x:number(x)||x),out=[];
+  for(let i=0;i<w.length;){let j=w.length;while(j>i&&!G[w.slice(i,j).join(' ')])j--;if(j===i||out.length>13)return null;out.push(w.slice(i,j).join(' '));i=j}return out};
 const parts=(t,name)=>{const k=key(t),id=k+'|'+(name||'');if(!plan.has(id)){let p=split(k);if(!p&&name){const n=key(name);if(n)p=split((' '+k+' ').replace(' '+n+' ',' ').trim())}plan.set(id,p)}return plan.get(id)};
 const ctx=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
 const file=n=>{if(!files.has(n))files.set(n,fetch(`gra/glosy/${String(n).padStart(2,'0')}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(e=>{files.delete(n);throw e}));return files.get(n)};
