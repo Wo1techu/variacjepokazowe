@@ -4,7 +4,7 @@ const CARDS='italiano.v1',GAME='italiano.gra',GAP=[0,1,3,7,14,30,60],NEW=10,C=TR
 const day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null});
+const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},news:0,spots:true});
 const Z={day,GAP,db:{c:{},n:{}},g:fresh(),on:null,cloud:null};
 {const a=read(CARDS);if(a&&a.c)Z.db={c:a.c,n:a.n||{}};const b=read(GAME);if(b&&b.v)Z.g={...fresh(),...b}}
 let timer;
@@ -12,11 +12,23 @@ Z.save=()=>{Z.g.t=Date.now();write(CARDS,Z.db);write(GAME,Z.g);Z.on?.();if(Z.clo
 Z.quiet=()=>write(GAME,Z.g);
 // Łączenie dwóch zapisów: nic, czego się nauczyłeś, nie ginie
 Z.merge=(g,db)=>{const a=Z.g,newer=(g.t||0)>(a.t||0),r={...fresh(),...(newer?a:g),...(newer?g:a)};
-  for(const k of['done','boss','finds','own','best','notes','seen']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
+  for(const k of['done','boss','finds','own','best','notes','seen','chest','asks']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
   for(const k in r.best)r.best[k]=Math.max(a.best?.[k]||0,g.best?.[k]||0);for(const k in r.seen)r.seen[k]=[...new Set([...(a.seen?.[k]||'').split(','),...(g.seen?.[k]||'').split(',')].filter(Boolean))].join();
-  r.xp=Math.max(a.xp,g.xp||0);r.t=Math.max(a.t,g.t||0);r.intro=a.intro||g.intro;const s=a.streak,q=g.streak||s;r.streak=(q.d||0)>s.d||((q.d||0)===s.d&&q.n>s.n)?{...q}:{...s};r.streak.best=Math.max(s.best,q.best||0);Z.g=r;
+  r.xp=Math.max(a.xp,g.xp||0);r.t=Math.max(a.t,g.t||0);r.intro=a.intro||g.intro;const s=a.streak,q=g.streak||s;r.streak=(q.d||0)>s.d||((q.d||0)===s.d&&q.n>s.n)?{...q}:{...s};r.streak.best=Math.max(s.best,q.best||0);r.words={...a.words};for(const id in g.words||{}){const x=g.words[id],y=r.words[id];if(okWord(id,x)&&(!y||last2(x)>last2(y)||(last2(x)===last2(y)&&x.b>y.b)))r.words[id]={b:x.b,t:x.t}}r.news=Math.max(a.news||0,g.news||0);r.look=r.look||a.look||g.look||null;Z.g=r;
   for(const id in db?.c||{}){const x=db.c[id],y=Z.db.c[id];if(!C[id]||!Number.isFinite(x?.d)||!Number.isFinite(x?.b))continue;const last=v=>v.d-GAP[v.b];if(!y||last(x)>last(y)||(last(x)===last(y)&&x.b>y.b))Z.db.c[id]={b:x.b,d:x.d}}
   for(const k in db?.n||{})Z.db.n[k]=Math.max(Z.db.n[k]||0,db.n[k]||0);};
+
+/* ---------- słówka zebrane w świecie ---------- */
+// Pierwsze powtórki są po minutach, bo wracają podczas tego samego spaceru
+const WG=[2,10,1200,4320,10080,20160,43200,86400].map(m=>m*6e4),W=RZECZY.W;
+const okWord=(id,x)=>!!W[id]&&Number.isInteger(x?.b)&&x.b>=0&&x.b<WG.length&&Number.isFinite(x.t),last2=x=>x.t-WG[x.b];
+Z.known=()=>Object.keys(Z.g.words).filter(id=>W[id]);
+Z.word=id=>{const s=Z.g.words[id];return!s?'new':s.t<=Date.now()?'due':'ok'};
+Z.wordDue=()=>Z.known().filter(id=>Z.word(id)==='due').sort((a,b)=>Z.g.words[a].b-Z.g.words[b].b||Z.g.words[a].t-Z.g.words[b].t);
+Z.wordAdd=id=>{if(Z.g.words[id]||!W[id])return false;Z.g.words[id]={b:0,t:Date.now()+WG[0]};Z.touch();Z.g.daily.w=(Z.g.daily.w||0)+1;return true};
+Z.wordRate=(id,ok)=>{const s=Z.g.words[id];if(!s)return;const b=ok?Math.min(s.b+(s.t<=Date.now()?1:0),WG.length-1):0;if(ok&&s.t>Date.now())return;Z.g.words[id]={b,t:Date.now()+WG[b]}};
+Z.sale=()=>Math.min(25,Z.known().length>>2);
+Z.extraHearts=()=>{const n=Z.known().length;return n>=60?2:n>=15?1:0};
 
 /* ---------- powtórki ---------- */
 Z.due=()=>{const t=day(),due=Object.keys(Z.db.c).filter(id=>C[id]&&Z.db.c[id].d<=t).sort((a,b)=>Z.db.c[a].b-Z.db.c[b].b),left=Math.max(0,NEW-(Z.db.n[t]||0));
@@ -38,8 +50,8 @@ Z.LEVELS=[
 Z.L=()=>Z.LEVELS[Z.g.level]||Z.LEVELS[1];
 Z.touch=()=>{const s=Z.g.streak,t=day();if(s.d!==t){s.n=s.d===t-1?s.n+1:1;s.d=t;s.best=Math.max(s.best,s.n)}if(Z.g.daily.d!==t)Z.g.daily={d:t}};
 Z.gain=(xp,coins=0)=>{const a=Z.level().l;Z.g.xp+=Math.round(xp*Z.L().mul);Z.g.coins+=coins;Z.touch();return Z.level().l>a};
-Z.quests=()=>{const d=Z.g.daily.d===day()?Z.g.daily:{};return[{k:'rev',t:'Odśwież pamięć: powtórki',done:!!d.rev||!Z.due().length},{k:'les',t:'Spotkaj kogoś nowego: 1 lekcja',done:!!d.les},{k:'game',t:'Zagraj w jedną grę',done:!!d.game}]};
-Z.mark=k=>{Z.touch();Z.g.daily[k]=1;const q=Z.quests();if(q.every(x=>x.done)&&!Z.g.daily.box){Z.g.daily.box=1;Z.g.coins+=40;Z.g.xp+=40;return true}return false};
+Z.quests=()=>{const d=Z.g.daily.d===day()?Z.g.daily:{};return[{k:'rev',t:'Odśwież pamięć: powtórki',done:!!d.rev||!Z.due().length},{k:'les',t:'Spotkaj kogoś nowego: 1 lekcja',done:!!d.les},{k:'game',t:'Zbierz 5 słówek w świecie albo zagraj w grę',done:!!d.game||(d.w||0)>=5}]};
+Z.mark=k=>{Z.touch();if(k)Z.g.daily[k]=1;const q=Z.quests();if(q.every(x=>x.done)&&!Z.g.daily.box){Z.g.daily.box=1;Z.g.coins+=40;Z.g.xp+=40;return true}return false};
 Z.open=id=>{const i=TRESC.towns.findIndex(t=>t.id===id);return i===0||!!Z.g.boss[TRESC.towns[i-1].id]};
 Z.nextLesson=()=>TRESC.order.find(n=>!Z.g.done[n]&&Z.open(TRESC.lessons[n].town));
 
@@ -52,13 +64,13 @@ Z.import=txt=>{const m=String(txt).replace(/\s+/g,'').match(/ITALIANO1\.([A-Za-z
   if(!x.g||!x.c)throw Error('Kod jest niepełny. Skopiuj go jeszcze raz w całości.');Z.merge(clean(x.g),{c:unpack(x.c),n:x.n||{}});Z.save()};
 const unpack=c=>{const o={};for(const k in c){const id=/^\d+\./.test(k)?'l'+k.replace('.','-'):k,s=String(c[k]);o[id]={b:Math.min(6,parseInt(s[0],36)||0),d:20000+(parseInt(s.slice(1),36)||0)}}return o};
 // Cudzy lub uszkodzony kod nie może wstawić do gry niczego poza oczekiwanymi typami
-const clean=g=>{const f=fresh(),o={};for(const k in f){const v=g[k];if(v==null||typeof v!==typeof f[k]&&f[k]!==null)continue;o[k]=v}o.name=String(o.name||'').slice(0,24);for(const k of['xp','coins','hero','level','t'])o[k]=Math.max(0,Number(o[k])||0);if(!TRESC.towns.some(t=>t.id===o.town))o.town='ortisei';o.v=1;return o};
+const clean=g=>{const f=fresh(),o={};for(const k in f){const v=g[k];if(v==null||typeof v!==typeof f[k]&&f[k]!==null)continue;o[k]=v}o.name=String(o.name||'').slice(0,24);for(const k of['xp','coins','hero','level','t'])o[k]=Math.max(0,Number(o[k])||0);if(!TRESC.towns.some(t=>t.id===o.town))o.town='ortisei';o.v=1;const w={};for(const id in o.words||{})if(okWord(id,o.words[id]))w[id]={b:o.words[id].b,t:Math.min(o.words[id].t,Date.now()+WG[7])};o.words=w;if(o.look){const l={};for(const k of['sex','hs','bs','sk','hc','bc','top','bot'])if(Number.isInteger(o.look[k]))l[k]=o.look[k];o.look=l}return o};
 Z.reset=async()=>{clearTimeout(timer);Z.g=fresh();Z.db={c:{},n:{}};write(CARDS,Z.db);write(GAME,Z.g);if(Z.cloud)try{await send()}catch{}};
 
 /* ---------- zapis w projekcie (tylko w wersji na claude.ai) ---------- */
 let busy=false,again=false,me=read('italiano.id');if(!me){me=Math.random().toString(36).slice(2);write('italiano.id',me)}
 const pull=d=>{try{Z.merge(clean(JSON.parse(d.g)),JSON.parse(d.c));write(CARDS,Z.db);write(GAME,Z.g)}catch{}};
-const send=()=>Z.cloud.set({id:me,g:JSON.stringify(Z.g),c:JSON.stringify(Z.db),lekcje:Object.keys(Z.g.done).map(Number),trudne:Object.keys(Z.g.hard).slice(0,60).map(id=>C[id]?.it||id),poziom:Z.L().it,zapisano:new Date().toISOString()});
+const send=()=>Z.cloud.set({id:me,g:JSON.stringify(Z.g),c:JSON.stringify(Z.db),lekcje:Object.keys(Z.g.done).map(Number),trudne:Object.keys(Z.g.hard).slice(0,60).map(id=>C[id]?.it||id),slowa:Z.known().map(id=>W[id].it),poziom:Z.L().it,zapisano:new Date().toISOString()});
 Z.push=async()=>{if(!Z.cloud)return;if(busy){again=true;return}busy=true;
   // Jeśli w międzyczasie zapisało inne urządzenie, najpierw łączymy oba postępy
   try{const s=await Z.cloud.get();if(s.exists&&s.data().id!==me)pull(s.data());await send();Z.cloudOk=true}catch{Z.cloudOk=false}busy=false;Z.on?.();if(again){again=false;Z.push()}};
