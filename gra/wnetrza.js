@@ -38,6 +38,7 @@ const izby={
 MIASTA.M.dom={
   bg:'#0d0a0c',place:1,paint:1,night:1,sun:['#ffe2b8',.75,[-.25,1,.5]],hemi:['#ffe6c4','#5a4634',.62],hero:['#ffcf8a',1.1,13],exp:1.3,detail:'dirt',pave:'slab',road:[116,112,98],lit:1,roads:[],plazas:[],bridges:[],npc:[],finds:[],beasts:[],ludzie:[],bezPortalu:1,
   rooms:[A,B,[3,DZ[0],4,DZ[1]],[WY[0],4.5,WY[1],6.4]],spawn:[-1.3,3.2],wyjscie:[-1.3,5.4],
+  wolne(x,z){return MIASTA.wolne(this,x,z,.3,.3)},
   h(x,z){const d=gap(this,x,z);return d<.05?0:-Math.min(5,(d-.05)*9)},
   tint:()=>[13,10,11],
   // d = {t miasto, i numer domu, k rodzaj, x, z powrót przed drzwi}

@@ -132,7 +132,7 @@ ortisei:{paint:1,
     const cfg=(r,_x,_z,f,near)=>({w:4.6+r()*2.2,d:4.4+r()*1.4,fl:2+(r()<.35),wall:pick(r,['#efe2c8','#e6d3b0','#dcc7a6','#f0e6d2']),timber:pick(r,['#4f3422','#5e3f29','#6b4a30']),rm:'shingle',trim:'#b9ad9b',flag:r()<.15?'#8c2f39':0,shut:pick(r,['#2f5d50','#8c2f39','#33506b']),roof:'gable',rc:'#6a5a50',snow:1,lit:.62,flowers:.3,fl2:0,balc:.4,over:.7,lamp:r()<.6,sign:r()<.25?'#8c2f39':0,...dompick(S,r,f,near)});S.houses(cfg,26);S.fill(cfg,6,24);S.clutter([...YARD,'basket:mela','basket:uovo','logs','ladder','basket:pane'],64);S.meadow(0,0,1);
     S.along(8,g=>X.torch(g));if(S.B.paint)S.dostaw(['forge','horse','campfire','cart:hay','sheep','bell','hay','table','rack','sword','lectern']);
     for(const[x,z]of[[4,9],[9,-13]]){X.bench(S.g(x,z,.0));S.solid(x,z,.7)}
-    S.scatter(120,1.2,(g,r)=>T.pine(g,.9+r()*.75,1),{max:11,road:1.4});S.scatter(34,.7,(g,r)=>{const n=SWIAT.zimowe(r);g.card(n,g=>{T.rock(g,.6+r()*1.3,'#7f8496');g.orb('snow','#f4f8ff',0,.55,0,1,.4,.9)},{flip:r()<.5,lift:.9})},{max:16,road:1})}
+    S.scatter(120,1.2,(g,r)=>T.pine(g,.9+r()*.75,1),{max:11,road:1.4,solid:.95});S.scatter(34,.7,(g,r)=>{const n=SWIAT.zimowe(r);g.card(n,g=>{T.rock(g,.6+r()*1.3,'#7f8496');g.orb('snow','#f4f8ff',0,.55,0,1,.4,.9)},{flip:r()<.5,lift:.9})},{max:16,road:1})}
 },
 venezia:{paint:1,domy:'we',
   bg:'#5fa3a5',sun:['#ffdcab',.74,[-.55,1,.45]],hemi:['#cfe0ea','#8a9a8f',.44],hero:['#ffe0b0',0,1],exp:1.02,detail:'grass',pave:'slab',road:[176,164,146],water:['#2f8f8c','#7fd0c4'],lit:.05,
@@ -261,7 +261,8 @@ taormina:{
   spawn:[-21,2],gate:[-25.5,2],npc:[[12.6,-5.4],[-6.2,-4.2],[18,4.6],[-17.6,4.6],[4.6,15]],boss:[-11.4,-10.6],finds:[[-23,-.8],[-14.4,-5.6],[3.4,4.6],[5.8,-7],[-3.4,18.6]],
   h(x,z){const c=this.coast(x,z);if(c>0)return Math.max(-2.2,-c*3);const e=Math.max(0,-z-24);return cone(x,z,-44,-16,21,23)+cone(x,z,-44,-40,20,9)+e*.5*fbm(x*.13,z*.13,3)*2},
   tint:(x,z,h,n)=>h>14?[226+n*20,226+n*20,240]:h>7?[92+n*30,82+n*24,92+n*24]:[142+n*46,132+n*34,86+n*26],
-  build(S){S.crater=new THREE.Vector3(-44,21.5,-16);teatro(S.g(-13,-14.6,.785),9.5);for(let i=0;i<13;i++){const a=Math.PI*.82+i/12*Math.PI*.86;S.solid(-13+Math.cos(a)*6.6,-14.6+Math.sin(a)*6.6,1.9)}
+  build(S){S.crater=new THREE.Vector3(-44,21.5,-16);teatro(S.g(-13,-14.6,.785),9.5);for(let i=0;i<13;i++){const a=Math.PI*.82+i/12*Math.PI*.86;S.solid(-13+Math.cos(a)*6.6,-14.6+Math.sin(a)*6.6,1.9);S.solid(-13+Math.cos(a)*8.7,-14.6+Math.sin(a)*8.7,1.25)}
+    {const p=(x,z,r)=>S.solid(-13+(x+z)*.707,-14.6+(z-x)*.707,r);for(let i=0;i<6;i++)p(-9.5*.42+i*9.5*.17,9.5*.62,.38);for(const s of[-1,1])p(s*9.5*.62,9.5*.68,.85)}
     church(S.g(10,-18.6),{w:7,l:8,h:6.6,wall:'#e6c58c',trim:'#f1e1bd',rc:'#a8593c',lit:1});S.block(10,-18.6,7.4,8.8);tower(S.g(15.6,-17),2.9,11.4,'#e6c58c',{mat:'plaster',trim:'#f1e1bd',top:'flat',bands:1});const q=S.g(15.6,-17);q.half('tile','#4f9a8a',0,12.1,0,2.7,1.9,12);S.block(15.6,-17,3.2,3.2);
     X.fountain(S.g(9.6,-9.4),.7);S.solid(9.6,-9.4,2);
     for(let i=0;i<12;i++){const a=-.55+i*.24;const x=1+Math.cos(a)*6.7,z=16+Math.sin(a)*6.7;S.g(x,z,-a+Math.PI/2).box('stone','#e6d6b6',0,0,0,1.65,.85,.35);S.solid(x,z,.6)}

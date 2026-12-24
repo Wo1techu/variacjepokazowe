@@ -81,6 +81,8 @@ function SHADE(c,k){return'#'+new THREE.Color(c).multiplyScalar(k).getHexString(
 /* ---------- plan z prostokątów i jaskiń ---------- */
 // Odległość od podłogi: ujemna w środku, dodatnia na zewnątrz
 const gap=(D,x,z)=>{let m=1e9;for(const[a,b,c,d]of D.rooms){const dx=Math.max(a-x,x-c),dz=Math.max(b-z,z-d);m=Math.min(m,dx>0&&dz>0?Math.hypot(dx,dz):Math.max(dx,dz))}for(const[a,b,r]of D.caves||[])m=Math.min(m,Math.hypot(x-a,z-b)-r-(fbm(x*.35+a,z*.35+b,3)-.5)*2.6);return m};
+// stopy muszą zmieścić się w całości: w komnatach pół metra od muru, w jaskiniach dalej, bo skały wystają
+const wolne=(D,x,z,a=.5,b=.95)=>{const jaskinia=!inRoom(D,x,z)||(D.caves||[]).some(([p,q,r])=>Math.hypot(x-p,z-q)<r+1&&!D.rooms.some(([a,b,c,d])=>x>a+.4&&x<c-.4&&z>b+.4&&z<d-.4)),r=jaskinia?b:a;for(let i=0;i<8;i++)if(gap(D,x+Math.cos(i*.785)*r,z+Math.sin(i*.785)*r)>.02)return false;return true};
 const inRoom=(D,x,z)=>D.rooms.some(([a,b,c,d])=>x>a&&x<c&&z>b&&z<d);
 // Mury stoją tylko z tyłu, z przodu zostaje niski próg, żeby było widać wnętrze
 const shell=(S,D,o)=>{const inn=(x,z)=>gap(D,x,z)<0,R=S.R;
@@ -98,6 +100,7 @@ M.lochy={
   caves:[[0,-4,8],[-18,-9,7],[-3,-20.5,6]],
   spawn:[18,19.5],portal:[18,14.6],
   beasts:[['topo',14,22.5],['ragno',21.6,16],['scheletro',-1,16.5],['scheletro',5,21.5],['topo',-13,18.4],['fantasma',-20,13.5],['pipistrello',2.6,-1],['serpente',-4.6,-7.4],['orso',-18.6,-10],['lupo',-1,-20],['lupo',-6,-22.4],['drago',18,-18]],
+  wolne(x,z){return wolne(this,x,z)},
   h(x,z){const d=gap(this,x,z);return d<.3?0:-Math.min(5,(d-.3)*9)},
   tint:(x,z,h,n)=>h<-.6?[8,7,7]:h<-.05?[60,52,42]:[116+n*56,106+n*50,88+n*42],
   build(S){const D=this,R=S.R;shell(S,D,{h:2.7,wall:['#7f7d68','#74735f','#8a8872'],cap:'#8f8c78',rock:['#8a8070','#9a907e','#786f60'],moss:1});
@@ -174,5 +177,5 @@ M.zamek={
 };
 // opisy do menu portalu i nagłówka; „to” to kierunek po włosku
 const PLACES=[{id:'zamek',name:'Il castello',to:'al castello',region:'Zamek i ogród',pl:'Chcę pojechać do zamku.',intro:'Pokoje bez dachów i ogród ze stawem: słowa z domu, kuchni, warsztatu i ogrodu.'},{id:'lochy',name:'Le segrete',to:'nelle segrete',region:'Lochy pod zamkiem',pl:'Chcę zejść do lochów.',intro:'Stwory z ciemności. Każdy cios to dobrze przypomniane słowo.'}];
-Object.assign(MIASTA,{PLACES,gap,put,FLOOR});
+Object.assign(MIASTA,{PLACES,gap,wolne,put,FLOOR});
 }

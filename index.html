@@ -16,12 +16,13 @@
   <div id="game"></div>
   <section id="where" class="stone" aria-label="Miejsce i zadanie">
     <h2 id="tname"></h2><span id="treg"></span>
-    <button type="button" id="quest"></button>
+    <button type="button" id="quest"></button><button type="button" id="hist"></button>
     <details><summary>Na dziś (nagroda: 40 monet)</summary><ul id="daily"></ul></details>
   </section>
   <div id="topr">
     <canvas id="mini" width="164" height="164" role="img" aria-label="Minimapa"></canvas>
     <button type="button" id="jour" class="stone" data-ico="quill" aria-label="Dziennik słów"><span>Słówka</span><b id="jn">0</b><b id="jd" hidden></b></button>
+    <button type="button" id="ksi" class="stone" data-ico="scroll" aria-label="Księga przygód: historia, misje, zagadki"><span>Przygoda</span><b id="kn"></b></button>
     <div class="purse stone"><span><span id="coins">0</span> <small>monet</small></span><span><span id="streak">0</span> <small>dni z rzędu</small></span></div>
     <div class="zoom"><button type="button" class="sq stone" id="vesp" data-ico="horse" aria-label="Koń" aria-pressed="false" hidden></button><button type="button" class="sq stone" id="zin" data-ico="plus" aria-label="Przybliż"></button><button type="button" class="sq stone" id="zout" data-ico="minus" aria-label="Oddal"></button></div>
   </div>
@@ -47,7 +48,7 @@
 <noscript>Ta gra wymaga JavaScriptu.</noscript>
 <script src="vendor/three.min.js"></script>
 <script src="gra/kurs1.js"></script><script src="gra/kurs2.js"></script><script src="gra/tresc.js"></script><script src="gra/slowa.js"></script><script src="gra/rzeczy.js"></script>
-<script src="gra/swiat.js"></script><script src="gra/farby.js"></script><script src="gra/budowle.js"></script><script src="gra/postacie.js"></script><script src="gra/obrazy.js"></script><script src="gra/malowane.js"></script><script src="gra/ludzie.js"></script><script src="gra/miasta.js"></script><script src="gra/miejsca.js"></script><script src="gra/wnetrza.js"></script><script src="gra/stwory.js"></script><script src="gra/stwory_obrazy.js"></script><script src="gra/malowane_stwory.js"></script><script src="gra/silnik.js"></script>
-<script src="gra/stan.js"></script><script src="gra/glosy.js"></script><script src="gra/glos.js"></script><script src="gra/dziennik.js"></script><script src="gra/ui.js"></script>
+<script src="gra/zagadki.js"></script><script src="gra/swiat.js"></script><script src="gra/farby.js"></script><script src="gra/budowle.js"></script><script src="gra/bron.js"></script><script src="gra/postacie.js"></script><script src="gra/obrazy.js"></script><script src="gra/malowane.js"></script><script src="gra/ludzie.js"></script><script src="gra/miasta.js"></script><script src="gra/miejsca.js"></script><script src="gra/wnetrza.js"></script><script src="gra/stwory.js"></script><script src="gra/stwory_obrazy.js"></script><script src="gra/malowane_stwory.js"></script><script src="gra/silnik.js"></script>
+<script src="gra/stan.js"></script><script src="gra/glosy.js"></script><script src="gra/glos.js"></script><script src="gra/dziennik.js"></script><script src="gra/historia.js"></script><script src="gra/rozmowy.js"></script><script src="gra/przygoda.js"></script><script src="gra/ui.js"></script>
 </body>
 </html>

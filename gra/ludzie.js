@@ -17,13 +17,19 @@ const SRED={bohater_przod:[.026,.04],bohater_tyl:[.031,.045],bohater_krok_przod:
 // Bohater: stopa stoi przez trzy klatki, czwarta to odbicie, w którym leci dalej.
 const DROGA={bohater:[.23,.23,.23,.74,.23,.23,.23,.74]},ROWNO=Array(8).fill(.33);
 const old=POSTACIE.person;
-POSTACIE.person=(l,mats,seed)=>{const w=old(l,mats,seed),k=key(l,seed);if(!k||!LUDZIE[k+'_przod'])return w;
+// Gdzie na obrazie jest dłoń bliższa widzowi [x, y od góry] i dalsza; miecz i tarcza trzymają się tych punktów w każdej klatce.
+const DLON={przod:[[.85,.545]],tyl:[[.07,.545]],krok_przod:[[.89,.463],[.865,.496],[.627,.57],[.484,.56],[.4,.533],[.42,.487],[.906,.472],[.92,.474]],krok_tyl:[[.147,.385],[.18,.407],[.147,.45],[.23,.504],[.335,.515],[.193,.385],[.174,.378],[.151,.374]]},
+ DRUGA={przod:[[.06,.49]],tyl:[[.88,.49]],krok_przod:[[.15,.457],[.156,.463],[.25,.46],[.29,.424],[.34,.41],[.287,.428],[.14,.47],[.168,.478]],krok_tyl:[[.9,.483],[.78,.46],[.69,.374],[.67,.343],[.73,.326],[.766,.33],[.76,.467],[.9,.467]]};
+const karta=(t,w,h,ox,oy)=>{const g=new THREE.PlaneGeometry(w,h).translate(ox,oy,0),n=g.attributes.normal;for(let i=0;i<4;i++)n.setXYZ(i,0,.55,.83);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.42,transparent:true,alphaTest:.2,side:THREE.DoubleSide}));m.renderOrder=2;return m};
+POSTACIE.person=(l,mats,seed)=>{const k=key(l,seed),ma=k&&LUDZIE[k+'_przod'],w=old(ma?{...l,sword:false,shield:false}:l,mats,seed);if(!ma)return w;
   const H=WZ[k],g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),n=g.attributes.normal,uv=g.attributes.uv,U0=[...uv.array];for(let i=0;i<4;i++)n.setXYZ(i,0,.55,.83);
   const m=new THREE.MeshLambertMaterial({map:tex(k+'_przod'),emissive:0xffffff,emissiveIntensity:.3,emissiveMap:tex(k+'_przod'),transparent:true,alphaTest:.3,side:THREE.DoubleSide});m.onBeforeCompile=mats.plain.onBeforeCompile;m.customProgramCacheKey=mats.plain.customProgramCacheKey;const farba=k==='bohater'?ubierz(m,l,mats.plain):null;
   const s=new THREE.Mesh(g,m),h=new THREE.Group();h.add(s);h.scale.set(1/1.1,1/1.32,1/1.1);
   // cień sylwetki położony na ziemi, w tę samą stronę co cienie domów
   const g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute('uv',uv);const cp=new THREE.BufferAttribute(new Float32Array(12),3);g2.setAttribute('position',cp);
   const cm=new THREE.MeshBasicMaterial({map:m.map,color:0,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}),cien=new THREE.Mesh(g2,cm);cien.renderOrder=1;cien.frustumCulled=false;h.add(cien);
+  // miecz: oś obrotu leży w dłoni, więc klinga chodzi razem z ręką, a w walce tnie łukiem
+  let bron=null,tar=null,smuga=null;if(k==='bohater'&&l.miecz){const L1=H*.6,[bw,bh,by]=BRON.DL,W1=L1*bw/bh;bron=karta(BRON.tex(l.miecz,true),W1,L1,0,L1*(by/bh-.5));h.add(bron);smuga=new THREE.Mesh(new THREE.PlaneGeometry(L1*1.75,L1*1.75),new THREE.MeshBasicMaterial({map:BRON.ruch(),color:BRON.miecz(l.miecz).blask||0xffffff,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));smuga.renderOrder=3;h.add(smuga);if(l.shield){tar=karta(BRON.tarcza(),H*.29,H*.34,0,-H*.02);h.add(tar)}}
   for(const q of[w.body,w.head,w.legL,w.legR,w.armL,w.armR])q.traverse(o=>{if(o.isMesh)o.layers.disable(0)});
   const pose=w.pose,krok=!!LUDZIE[k+'_krok_przod'];w.root.add(h);if(krok){tex(k+'_krok_przod');tex(k+'_krok_tyl');if(farba)for(const n in SRED)maska(n)}let fr=-1,cyk=0,lx=null,lz=0;
   w.pose=function(dt,speed,ride){pose.call(this,dt,speed,ride);const world=w.root.parent&&w.root.parent.type!=='Scene',cam=world?Math.PI/4:0,r=w.root.rotation.y-cam,back=world&&Math.cos(r)<-.05;
@@ -37,6 +43,12 @@ POSTACIE.person=(l,mats,seed)=>{const w=old(l,mats,seed),k=key(l,seed);if(!k||!L
     const b=speed&&!go?Math.abs(Math.cos(this.t))*.07:0,br=1+(speed?0:Math.sin(this.t)*.006);
     s.scale.set(H*hh*M*flip,H*hh*st*br,1);s.position.x=(.5-cx)*H*hh*M*flip;s.position.y=b+skok+(ride?.75:0);
     // stopa bliżej kamery jest na obrazie niżej, więc postać staje krok bliżej: ziemia i cień wypadają między stopami
-    const e=world&&!ride?H*(go?(back?.075:.05):.045)/.52:0;s.position.z=e;cien.visible=world&&!ride;if(cien.visible){cm.map=m.map;const w=H*hh*M,z=-H*.34;cien.position.set(s.position.x,.05,e);cien.scale.set(1,1,1);cp.setXYZ(0,-w/2*flip+H*.42,0,z);cp.setXYZ(1,w/2*flip+H*.42,0,z);cp.setXYZ(2,-w/2*flip,0,0);cp.setXYZ(3,w/2*flip,0,0);cp.needsUpdate=true}s.rotation.z=speed&&!go?Math.sin(this.t)*.035:0;h.rotation.y=cam-w.root.rotation.y};
-  w.pose(0,0);return w};
+    const e=world&&!ride?H*(go?(back?.075:.05):.045)/.52:0;s.position.z=e;cien.visible=world&&!ride;if(cien.visible){cm.map=m.map;const w=H*hh*M,z=-H*.34;cien.position.set(s.position.x,.05,e);cien.scale.set(1,1,1);cp.setXYZ(0,-w/2*flip+H*.42,0,z);cp.setXYZ(1,w/2*flip+H*.42,0,z);cp.setXYZ(2,-w/2*flip,0,0);cp.setXYZ(3,w/2*flip,0,0);cp.needsUpdate=true}s.rotation.z=speed&&!go?Math.sin(this.t)*.035:0;
+    if(bron){const kt=(go?'krok_':'')+(back?'tyl':'przod'),i=Math.max(0,f),q=DLON[kt][i],SX=H*hh*M*flip,SY=H*hh*st*br,stoj=this.garda;this.ciecie=Math.max(0,(this.ciecie||0)-dt*2.6);const c=this.ciecie;
+      bron.visible=!ride;bron.position.set(s.position.x+(q[0]-.5)*SX,s.position.y+(1-q[1])*SY,s.position.z+.03);
+      // kąt od pionu, dodatni w lewo: w marszu ostrze w dół i do tyłu, w walce uniesione, przy ciosie łuk z góry w przód
+      const kr=go?Math.sin(cyk*.785)*.12:0;let a=back?2.62+kr:-2.62+kr;if(stoj)a=back?.62:.5+Math.sin(this.t*2.2)*.05;if(c>0){const u=1-c,z=u<.28?-u/.28*.95:-.95+Math.min(1,(u-.28)/.34)*3.1;a=(stoj?a:.5)+z*(u>.75?(1-u)/.25*.0+1:1)*(u>.8?1-(u-.8)/.2:1);if(back)a=a*.8}
+      bron.rotation.z=a*flip;bron.scale.x=flip;smuga.visible=c>0&&c<.75&&c>.25&&world;if(smuga.visible){smuga.position.copy(bron.position);smuga.position.z+=.03;smuga.scale.x=flip;smuga.rotation.z=(a-.35)*flip;smuga.material.opacity=Math.sin((.75-c)*2*Math.PI)*.95}
+      if(tar){const d=DRUGA[kt][i];tar.visible=!ride;tar.position.set(s.position.x+(d[0]-.5)*SX,s.position.y+(1-d[1])*SY,s.position.z+(back?-.03:.04));tar.scale.x=flip}}h.rotation.y=cam-w.root.rotation.y};
+  w.malowany=1;w.pose(0,0);return w};
 }

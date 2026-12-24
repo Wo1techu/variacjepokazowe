@@ -1,0 +1,79 @@
+// Miecze, łupy i ich obrazki. Obrazki rysuje kod, więc ten sam rysunek widać w dłoni bohatera, na ziemi i w plecaku.
+{
+// moc: ile siły zabiera zwykły cios; koszt w monetach; z: łupy potrzebne kowalowi
+const MIECZE=[
+ {id:'vecchia',it:'la vecchia spada',pl:'stary miecz',moc:2,koszt:0,op:'Wyszczerbiony, ale Twój. Dostajesz go od Grety.',ex:'Questa spada è vecchia.',exPl:'Ten miecz jest stary.',c:['#a79d8c','#d6cbb4','#6f675a'],g:'#8a6a3a',r:'#4a3524',skaza:1},
+ {id:'miecz',it:'la spada di ferro',pl:'żelazny miecz',moc:3,koszt:180,op:'Prosty i pewny. Dobry na wilki.',ex:'La spada di ferro è pesante.',exPl:'Żelazny miecz jest ciężki.',c:['#8f98a3','#dfe6ee','#59606a'],g:'#b8923c',r:'#5a3420'},
+ {id:'acciaio',it:'la spada d’acciaio',pl:'stalowy miecz',moc:4,koszt:320,op:'Lżejszy i ostrzejszy od żelaznego.',ex:'L’acciaio è più forte del ferro.',exPl:'Stal jest mocniejsza od żelaza.',c:['#aebccb','#ffffff','#6f8196'],g:'#d9b25a',r:'#2f3f6a',szer:1.12},
+ {id:'argento',it:'la spada d’argento',pl:'srebrny miecz',moc:5,koszt:480,z:{gemma:1,osso:3},op:'Duchy boją się srebra.',ex:'I fantasmi hanno paura dell’argento.',exPl:'Duchy boją się srebra.',c:['#d5dde6','#ffffff','#8fa3bd'],g:'#8fc3e8',r:'#3f2f5a',kam:'#4a8ff0',szer:1.06},
+ {id:'fuoco',it:'la spada di fuoco',pl:'ognisty miecz',moc:6,koszt:650,z:{dente:3,pelliccia:2,gemma:1},op:'Klinga żarzy się, gdy mówisz poprawnie.',ex:'La spada di fuoco brucia nella notte.',exPl:'Ognisty miecz płonie w nocy.',c:['#e8752a','#ffe08a','#8a2a14'],g:'#c9882f',r:'#2a1512',kam:'#ff5a2a',blask:'#ff8a2a',szer:1.15},
+ {id:'smocza',it:'la spada del drago',pl:'smoczy miecz',moc:8,koszt:800,z:{scaglia:1,artiglio:3,gemma:2},op:'Wykuty ze smoczej łuski. Najmocniejszy we Włoszech.',ex:'Solo un eroe porta la spada del drago.',exPl:'Tylko bohater nosi smoczy miecz.',c:['#3f9a6a','#c9ffd8','#164a38'],g:'#e8c050',r:'#5a1626',kam:'#ff3a4a',blask:'#5affa0',szer:1.3}];
+// łupy: slowo = znane słowo z dziennika (ma nagranie), zjedz = leczy w walce, cena sprzedaży
+const LUPY={
+ osso:{s:'osso',cena:4},teschio:{s:'teschio',cena:12},moneta:{s:'moneta',cena:5},gemma:{s:'gemma',cena:45},anello:{s:'anello',cena:30},collana:{s:'collana',cena:35},corona:{s:'corona',cena:120},catena:{s:'catena',cena:10},candela:{s:'candela',cena:5},ragnatela:{s:'ragnatela',cena:6},chiave:{s:'chiave',cena:8},
+ formaggio:{s:'formaggio',cena:4,zjedz:1},pane:{s:'pane',cena:4,zjedz:1},mela:{s:'mela',cena:3,zjedz:1},prosciutto:{s:'prosciutto',cena:7,zjedz:1},
+ pozione:{it:'la pozione',pl:'mikstura',cena:20,zjedz:2,ex:'Questa pozione è amara.',exPl:'Ta mikstura jest gorzka.'},
+ pelliccia:{it:'la pelliccia',pl:'futro',cena:14,ex:'La pelliccia è calda.',exPl:'Futro jest ciepłe.'},
+ dente:{it:'il dente',pl:'kieł, ząb',cena:9,ex:'Il lupo ha i denti lunghi.',exPl:'Wilk ma długie zęby.'},
+ artiglio:{it:'l’artiglio',pl:'pazur',cena:16,ex:'L’orso ha gli artigli.',exPl:'Niedźwiedź ma pazury.'},
+ ala:{it:'l’ala',pl:'skrzydło',cena:7,ex:'Il pipistrello ha due ali.',exPl:'Nietoperz ma dwa skrzydła.'},
+ veleno:{it:'il veleno',pl:'jad, trucizna',cena:18,ex:'Attenzione al veleno!',exPl:'Uwaga na jad!'},
+ scaglia:{it:'la scaglia',pl:'łuska',cena:90,ex:'La scaglia del drago brilla.',exPl:'Smocza łuska błyszczy.'}};
+for(const k in LUPY){const l=LUPY[k],w=l.s&&RZECZY.W[l.s];if(w)Object.assign(l,{it:w.it,pl:w.pl.split(',')[0],ex:w.ex,exPl:w.exPl});l.id=k}
+// co wypada: [łup, szansa]; pierwszy zawsze jest pewny
+const Z_CZEGO={topo:[['formaggio',1],['osso',.35],['chiave',.2]],ragno:[['ragnatela',1],['veleno',.3],['gemma',.12]],pipistrello:[['ala',1],['mela',.35],['candela',.25]],serpente:[['veleno',1],['pozione',.35],['anello',.18]],lupo:[['pelliccia',1],['dente',.8],['prosciutto',.35]],scheletro:[['osso',1],['teschio',.45],['catena',.35],['collana',.12]],fantasma:[['candela',1],['pozione',.45],['anello',.25],['gemma',.15]],orso:[['artiglio',1],['pelliccia',.7],['prosciutto',.5],['pozione',.3]],drago:[['scaglia',1],['gemma',1],['artiglio',.8],['corona',.25],['pozione',.6]],
+ boss:[['gemma',1],['pozione',1],['collana',.6],['anello',.6],['dente',.8]]};
+const rzuc=w=>(Z_CZEGO[w]||Z_CZEGO.topo).filter(([,p])=>Math.random()<p).map(([k])=>k);
+
+/* ---------- rysunki ---------- */
+const plotno=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const lin=(g,x0,y0,x1,y1,...c)=>{const q=g.createLinearGradient(x0,y0,x1,y1);c.forEach((k,i)=>q.addColorStop(i/(c.length-1),k));return q};
+const rad=(g,x,y,r,a,b)=>{const q=g.createRadialGradient(x-r*.35,y-r*.4,r*.05,x,y,r);q.addColorStop(0,a);q.addColorStop(1,b);return q};
+const sc=(g,f,o='#1d120c',w=3)=>{g.fillStyle=f;g.fill();g.lineWidth=w;g.strokeStyle=o;g.lineJoin='round';g.stroke()};
+const pt=(g,...p)=>{g.beginPath();p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath()};
+const kolo=(g,x,y,a,b=a,r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7)};
+// Miecz ostrzem w górę na płótnie 96x384. Rękojeść ma środek w y=318; dlon = zostaw miejsce na palce
+const DL=[96,384,318];
+const rysuj=(g,m,dlon)=>{const s=13*(m.szer||1),x=48,[c,j,d]=m.c;g.save();
+  if(m.blask){g.shadowColor=m.blask;g.shadowBlur=16}
+  pt(g,[x-s*.82,270],[x-s,120],[x-s*.8,52],[x,10],[x+s*.8,52],[x+s,120],[x+s*.82,270]);sc(g,lin(g,x-s,0,x+s,0,d,c,j,c,d),'#17110f',4);g.shadowBlur=0;
+  g.fillStyle=lin(g,x-3,0,x+3,0,d,j);g.fillRect(x-2.5,70,5,190);g.fillStyle='#ffffff55';pt(g,[x-s*.75,250],[x-s*.8,120],[x-s*.55,60],[x-s*.4,120],[x-s*.4,250]);g.fill();
+  if(m.skaza){g.globalCompositeOperation='destination-out';for(const[a,b,r]of[[x+s+1,150,5],[x-s-1,205,4],[x+s,95,4]]){kolo(g,a,b,r);g.fill()}g.globalCompositeOperation='source-over';g.fillStyle='#8a5a3055';for(let i=0;i<9;i++){kolo(g,x-6+(i*7)%13,70+i*21,3,6);g.fill()}}
+  // jelec
+  g.beginPath();g.moveTo(x-38,268);g.quadraticCurveTo(x,286,x+38,268);g.lineTo(x+40,280);g.quadraticCurveTo(x,300,x-40,280);g.closePath();sc(g,lin(g,0,266,0,298,'#fff0b8',m.g,'#4a3414'),'#17110f',3.5);if(m.kam){kolo(g,x,284,7);sc(g,rad(g,x,284,8,'#ffffff',m.kam),'#17110f',2)}
+  // rękojeść: w dłoni widać tylko końce, środek zakrywają palce
+  g.save();if(dlon){g.beginPath();g.rect(0,286,96,13);g.rect(0,338,96,60);g.clip()}pt(g,[x-7,290],[x+7,290],[x+6,350],[x-6,350]);sc(g,lin(g,x-7,0,x+7,0,'#1d120c',m.r,'#1d120c'),'#17110f',3);g.strokeStyle='#e8c98a66';g.lineWidth=2;for(let y=296;y<348;y+=8){g.beginPath();g.moveTo(x-6,y+4);g.lineTo(x+6,y);g.stroke()}g.restore();
+  kolo(g,x,357,11);sc(g,rad(g,x,357,12,'#fff0b8',m.g),'#17110f',3.5);g.restore()};
+const L={
+ osso(g){g.save();g.translate(64,64);g.rotate(-.7);g.beginPath();g.moveTo(-34,-8);g.arc(-38,-12,11,.4,4.4,true);g.arc(-38,10,11,-1.4,2.2,false);g.lineTo(34,8);g.arc(38,11,11,2.6,.2,true);g.arc(38,-11,11,.6,3.6,true);g.closePath();sc(g,lin(g,0,-20,0,20,'#fffaea','#e3d6b4','#a08f68'));g.restore()},
+ teschio(g){g.beginPath();g.moveTo(40,92);g.lineTo(40,82);g.bezierCurveTo(6,70,20,18,64,18);g.bezierCurveTo(108,18,122,70,88,82);g.lineTo(88,92);g.bezierCurveTo(88,108,40,108,40,92);sc(g,rad(g,64,56,56,'#fffaea','#b9a980'),'#1d120c',4);for(const s of[-1,1]){kolo(g,64+s*19,60,12,14);g.fillStyle='#1d120c';g.fill()}pt(g,[64,70],[57,84],[71,84]);g.fill();g.lineWidth=3;for(const x of[52,64,76]){g.beginPath();g.moveTo(x,90);g.lineTo(x,102);g.stroke()}},
+ moneta(g){for(const[x,y]of[[50,78],[80,74],[64,52]]){kolo(g,x,y,25,23);sc(g,rad(g,x,y,26,'#fff3b0','#b67c1c'));kolo(g,x,y,16,15);g.lineWidth=2;g.strokeStyle='#8a5a12';g.stroke()}},
+ gemma(g){pt(g,[64,108],[20,52],[40,26],[88,26],[108,52]);sc(g,lin(g,20,20,108,108,'#ffb0c0','#e2284a','#6a0a26'),'#1d120c',4);g.fillStyle='#ffffff66';pt(g,[40,26],[52,52],[20,52]);g.fill();g.fillStyle='#ffffff33';pt(g,[52,52],[76,52],[64,108]);g.fill();g.strokeStyle='#ffd8e0aa';g.lineWidth=2;g.beginPath();g.moveTo(20,52);g.lineTo(108,52);g.stroke()},
+ anello(g){kolo(g,64,76,32,34);g.lineWidth=17;g.strokeStyle='#1d120c';g.stroke();g.lineWidth=10;g.strokeStyle=lin(g,30,40,98,110,'#fff0b0','#d9a53a','#8a5a12');g.stroke();pt(g,[64,50],[44,30],[54,16],[74,16],[84,30]);sc(g,lin(g,44,16,84,50,'#d8f6ff','#3a8ff0','#143a8a'))},
+ collana(g){for(let i=0;i<13;i++){const a=Math.PI*(i/12),x=64-Math.cos(a)*42,y=30+Math.sin(a)*48;kolo(g,x,y,7);sc(g,rad(g,x,y,8,'#fff3b0','#b67c1c'),'#1d120c',2)}kolo(g,64,94,14,18);sc(g,rad(g,64,94,18,'#ffc0c8','#c3142d'))},
+ corona(g){pt(g,[20,96],[14,42],[40,64],[64,24],[88,64],[114,42],[108,96]);sc(g,lin(g,0,24,0,100,'#fff3b0','#e0a830','#8a5a12'),'#1d120c',4);g.fillStyle='#8a5a12';g.fillRect(20,86,88,4);for(const[x,c]of[[40,'#3a8ff0'],[64,'#e2284a'],[88,'#3fb86a']]){kolo(g,x,76,7);sc(g,rad(g,x,76,8,'#fff',c),'#1d120c',2)}for(const[x,y]of[[14,40],[64,22],[114,40]]){kolo(g,x,y,7);sc(g,rad(g,x,y,8,'#fff3b0','#b67c1c'),'#1d120c',2)}},
+ catena(g){for(let i=0;i<4;i++){g.save();g.translate(30+i*23,96-i*22);g.rotate(-.75+(i%2)*.5);kolo(g,0,0,19,12);g.lineWidth=11;g.strokeStyle='#17110f';g.stroke();g.lineWidth=6;g.strokeStyle=i%2?'#aab4c0':'#7f8a96';g.stroke();g.restore()}},
+ candela(g){g.beginPath();g.rect(50,52,28,56);sc(g,lin(g,50,0,78,0,'#d9c9a0','#fff8e0','#b8a270'));g.beginPath();g.moveTo(64,12);g.bezierCurveTo(84,34,78,50,64,50);g.bezierCurveTo(50,50,44,34,64,12);g.shadowColor='#ffb03a';g.shadowBlur=14;sc(g,rad(g,64,40,22,'#fffbd0','#ff8a1a'),'#8a3a0a',2);g.shadowBlur=0;kolo(g,64,110,34,8);sc(g,lin(g,30,0,98,0,'#8a5a12','#e8c050','#8a5a12'))},
+ ragnatela(g){g.strokeStyle='#e6ecf4';g.lineWidth=3;g.shadowColor='#223';g.shadowBlur=5;for(let i=0;i<8;i++){const a=i*.785;g.beginPath();g.moveTo(64,64);g.lineTo(64+Math.cos(a)*52,64+Math.sin(a)*52);g.stroke()}for(let r=1;r<5;r++){g.beginPath();for(let i=0;i<=8;i++){const a=i*.785,b=a-.39,q=r*12;if(!i)g.moveTo(64+q,64);else g.quadraticCurveTo(64+Math.cos(b)*q*.8,64+Math.sin(b)*q*.8,64+Math.cos(a)*q,64+Math.sin(a)*q)}g.stroke()}},
+ chiave(g){g.save();g.translate(64,64);g.rotate(-.7);const f=lin(g,0,-20,0,20,'#fff0b0','#c9912f','#6a4310');g.beginPath();g.rect(-14,-6,58,12);sc(g,f);g.beginPath();g.rect(26,4,8,18);g.rect(38,4,7,14);sc(g,f);kolo(g,-30,0,20);g.lineWidth=14;g.strokeStyle='#1d120c';g.stroke();g.lineWidth=8;g.strokeStyle=f;g.stroke();g.restore()},
+ formaggio(g){pt(g,[14,78],[92,34],[114,62],[114,92],[14,104]);sc(g,lin(g,0,34,0,104,'#ffe68a','#f0b83a','#b87a1a'),'#1d120c',4);pt(g,[14,78],[92,34],[114,62]);sc(g,'#fff0b0','#8a5a12',2);for(const[x,y,r]of[[40,90,7],[72,82,9],[98,78,6]]){kolo(g,x,y,r,r*.8);sc(g,'#b8781a','#7a4a10',2)}},
+ pane(g){kolo(g,64,70,50,30);sc(g,rad(g,64,64,56,'#f3c987','#9a5a22'),'#1d120c',4);g.strokeStyle='#ffe7b8';g.lineWidth=6;for(const x of[40,62,84]){g.beginPath();g.moveTo(x-6,56);g.quadraticCurveTo(x+6,64,x+4,82);g.stroke()}},
+ mela(g){g.beginPath();g.moveTo(64,40);g.bezierCurveTo(100,18,120,62,92,98);g.bezierCurveTo(80,112,72,104,64,104);g.bezierCurveTo(56,104,48,112,36,98);g.bezierCurveTo(8,62,28,18,64,40);sc(g,rad(g,58,62,56,'#ff9a7a','#b81a24'),'#1d120c',4);g.beginPath();g.moveTo(64,42);g.quadraticCurveTo(62,24,72,14);g.lineWidth=5;g.strokeStyle='#4a2a14';g.stroke();kolo(g,86,24,14,7,-.4);sc(g,'#5f9a3a','#1d2a0c',2)},
+ prosciutto(g){g.save();g.translate(60,66);g.rotate(-.5);kolo(g,-6,0,38,28);sc(g,rad(g,-6,0,42,'#ffb09a','#a83a34'),'#1d120c',4);kolo(g,-18,0,12,10);sc(g,'#fff0dc','#8a3a2a',2);g.beginPath();g.rect(28,-7,26,14);sc(g,'#f3ead2');kolo(g,56,-6,9);sc(g,'#f3ead2');kolo(g,56,7,9);sc(g,'#f3ead2');g.restore()},
+ pozione(g){g.beginPath();g.moveTo(52,20);g.lineTo(76,20);g.lineTo(76,48);g.bezierCurveTo(116,64,108,112,64,112);g.bezierCurveTo(20,112,12,64,52,48);g.closePath();sc(g,lin(g,20,40,108,112,'#ff9ac0','#d11f5a','#5a0a2a'),'#1d120c',4);g.fillStyle='#dff3ff66';g.fillRect(54,24,20,28);kolo(g,42,82,8,16,.4);g.fillStyle='#ffffff77';g.fill();g.beginPath();g.rect(48,10,32,13);sc(g,lin(g,48,0,80,0,'#6a4524','#c99a5a','#6a4524'));for(const[x,y,r]of[[74,86,5],[62,98,4],[82,72,3]]){kolo(g,x,y,r);g.fillStyle='#ffd0e4aa';g.fill()}},
+ pelliccia(g){g.beginPath();g.moveTo(34,18);g.lineTo(94,18);g.lineTo(116,34);g.lineTo(98,50);g.lineTo(102,84);g.lineTo(118,102);g.lineTo(84,98);g.lineTo(64,116);g.lineTo(44,98);g.lineTo(10,102);g.lineTo(26,84);g.lineTo(30,50);g.lineTo(12,34);g.closePath();sc(g,rad(g,64,58,66,'#b9b2a8','#4f4a48'),'#1d120c',4);g.strokeStyle='#ded6c8aa';g.lineWidth=2.5;for(let i=0;i<26;i++){const x=34+(i*37)%60,y=26+(i*23)%72;g.beginPath();g.moveTo(x,y);g.lineTo(x+3,y+9);g.stroke()}},
+ dente(g){g.beginPath();g.moveTo(34,24);g.quadraticCurveTo(66,10,92,28);g.quadraticCurveTo(100,76,58,114);g.quadraticCurveTo(62,72,34,24);sc(g,lin(g,34,20,96,100,'#fffdf0','#efe0b4','#a3885a'),'#1d120c',4)},
+ artiglio(g){for(const[x,y,s]of[[0,0,1],[26,-6,1.05],[52,2,.95]]){g.beginPath();g.moveTo(16+x,40+y);g.quadraticCurveTo(26+x,24+y,42+x,34+y);g.quadraticCurveTo(48+x,78+y,22+x,112*s+y*.5);g.quadraticCurveTo(26+x,74+y,16+x,40+y);sc(g,lin(g,16+x,30,44+x,100,'#8a7f74','#3a322e','#120d0b'))}},
+ ala(g){g.beginPath();g.moveTo(18,34);g.quadraticCurveTo(62,2,114,30);g.quadraticCurveTo(96,44,104,70);g.quadraticCurveTo(86,60,80,86);g.quadraticCurveTo(66,68,54,96);g.quadraticCurveTo(46,64,18,34);sc(g,lin(g,18,20,100,100,'#8a5a7a','#4a2f4a','#1f1424'),'#120a14',4);g.strokeStyle='#c99ab8aa';g.lineWidth=3;for(const[x,y]of[[104,68],[80,84],[54,92]]){g.beginPath();g.moveTo(20,35);g.lineTo(x,y);g.stroke()}},
+ veleno(g){L.pozione(g);g.save();g.globalCompositeOperation='source-atop';g.fillStyle='#4adf4a99';g.fillRect(0,24,128,104);g.restore();g.font='700 34px serif';g.textAlign='center';g.fillStyle='#0d2a10';g.fillText('!',64,96)},
+ scaglia(g){g.beginPath();g.moveTo(64,10);g.quadraticCurveTo(116,36,104,82);g.quadraticCurveTo(92,108,64,118);g.quadraticCurveTo(36,108,24,82);g.quadraticCurveTo(12,36,64,10);g.shadowColor='#5affa0';g.shadowBlur=10;sc(g,lin(g,20,10,108,118,'#b8ffd0','#2f9a64','#0d3a28'),'#0a1f16',4);g.shadowBlur=0;g.strokeStyle='#d8ffe8aa';g.lineWidth=3;for(const k of[.75,.5,.25]){g.beginPath();g.moveTo(64,118-96*k);g.quadraticCurveTo(64+40*k,90,64,116);g.quadraticCurveTo(64-40*k,90,64,118-96*k);g.stroke()}}
+};
+const URL_={},CV={};
+const obraz=k=>CV[k]||(CV[k]=(()=>{const c=plotno(128,128),g=c.getContext('2d');const m=MIECZE.find(m=>m.id===k);if(m){g.translate(64,64);g.rotate(.785);g.scale(.42,.42);g.translate(-48,-195);rysuj(g,m)}else (L[k]||L.moneta)(g);return c})());
+const ikona=k=>URL_[k]||(URL_[k]=obraz(k).toDataURL());
+const TX={},tex=(id,dlon)=>TX[id+dlon]||(TX[id+dlon]=(()=>{const c=plotno(DL[0],DL[1]);rysuj(c.getContext('2d'),MIECZE.find(m=>m.id===id)||MIECZE[0],dlon);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})());
+// tarcza niesiona w drugiej ręce
+const tarcza=()=>TX.tarcza||(TX.tarcza=(()=>{const c=plotno(128,150),g=c.getContext('2d');g.beginPath();g.moveTo(64,6);g.quadraticCurveTo(92,20,120,18);g.quadraticCurveTo(126,96,64,144);g.quadraticCurveTo(2,96,8,18);g.quadraticCurveTo(36,20,64,6);sc(g,lin(g,8,10,120,140,'#d8dde4','#8f98a3','#4a4f57'),'#17110f',4);g.save();g.translate(64,74);g.scale(.82,.82);g.translate(-64,-74);g.beginPath();g.moveTo(64,6);g.quadraticCurveTo(92,20,120,18);g.quadraticCurveTo(126,96,64,144);g.quadraticCurveTo(2,96,8,18);g.quadraticCurveTo(36,20,64,6);sc(g,lin(g,8,10,120,140,'#d8404a','#9a1626','#4a0a14'),'#17110f',3);g.restore();pt(g,[64,34],[74,62],[102,64],[80,82],[88,112],[64,94],[40,112],[48,82],[26,64],[54,62]);sc(g,lin(g,26,34,102,112,'#fff0b0','#d9a53a','#8a5a12'),'#17110f',2.500);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t})());
+const ruch=()=>TX.smuga||(TX.smuga=(()=>{const c=plotno(256,256),g=c.getContext('2d');for(let i=0;i<46;i++){g.beginPath();g.arc(128,128,120-i*1.5,-2.5+i*.028,.25-i*.012);g.strokeStyle=`rgba(255,${250-i},${225-i*2},${.12*(1-i/46)})`;g.lineWidth=5;g.stroke()}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})());
+window.BRON={MIECZE,LUPY,rzuc,ikona,obraz,tex,tarcza,ruch,DL,miecz:id=>MIECZE.find(m=>m.id===id)||MIECZE[0]};
+}
