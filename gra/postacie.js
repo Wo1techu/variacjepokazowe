@@ -66,10 +66,12 @@ const person=(l,mats,seed=7)=>{
   root.add(body,hd,legL,legR,armL,armR);root.scale.set(1.1,1.32,1.1);hd.scale.set(.86,.73,.86);
   root.traverse(o=>{if(o.isMesh){o.castShadow=false}});
   return{root,body,head:hd,legL,legR,armL,armR,t:seed*1.7,
-    pose(dt,speed,ride){this.t+=dt*(speed?9*Math.min(1.4,speed):1.6);const s=Math.sin(this.t),up=ride?.72+(speed?Math.abs(s)*.07:0):0;
+    pose(dt,speed,ride){const am=f?.6:.7,q=root.position,dl=this.px===undefined?0:Math.hypot(q.x-this.px,q.z-this.pz);this.px=q.x;this.pz=q.z;
+      // zamach nóg wynika z przebytej drogi, żeby stopa na ziemi się nie ślizgała
+      this.t+=speed&&!ride&&dl>0&&dl<.5?dl/(3.52*(this.sk||1)*Math.sin(am))*6.283:dt*(speed?9*Math.min(1.4,speed):1.6);const s=Math.sin(this.t),up=ride?.72+(speed?Math.abs(s)*.07:0):0;
       legL.position.y=legR.position.y=.8+up;armL.position.y=armR.position.y=1.36+up;
       if(ride){legL.rotation.x=legR.rotation.x=-.45;legL.rotation.z=-.5;legR.rotation.z=.5;armL.rotation.x=armR.rotation.x=-.85+(speed?s*.08:0);armL.rotation.z=.12;armR.rotation.z=-.12;body.position.y=.8+up;hd.position.y=1.5+up;hd.rotation.y=0;return}
-      const a=speed?(f?.45:.7):0;legL.rotation.z=legR.rotation.z=0;legL.rotation.x=s*a;legR.rotation.x=-s*a;armL.rotation.x=speed?-s*.6:s*.06;armR.rotation.x=speed?s*.6:-s*.06;armL.rotation.z=-.1;armR.rotation.z=.1;
+      const a=speed?am:0;legL.rotation.z=legR.rotation.z=0;legL.rotation.x=s*a;legR.rotation.x=-s*a;armL.rotation.x=speed?-s*.6:s*.06;armR.rotation.x=speed?s*.6:-s*.06;armL.rotation.z=-.1;armR.rotation.z=.1;
       const b=speed?Math.abs(Math.cos(this.t))*.05:s*.008;body.position.y=.8+b;hd.position.y=1.5+b;hd.rotation.y=speed?0:Math.sin(this.t*.37)*.18}};
 };
 
