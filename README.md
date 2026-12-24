@@ -20,6 +20,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/silnik.js`, `gra/miasta.js`, `gra/budowle.js`, `gra/postacie.js`, `gra/swiat.js` | Świat 3D rysowany w całości kodem |
 | `gra/farby.js` | Faktury, liście, filtr obrazu i ramy okien |
 | `gra/malowane.js`, `gra/obrazy.js`, `gra/ludzie.js` | Malowane Ortisei i Wenecja: obrazy domów, rzeczy, zwierząt i ludzi ustawione w miejscu brył |
+| `gra/glos.js`, `gra/glosy.js`, `gra/glosy/*.mp3` | Głosy lektorów (ElevenLabs): odtwarzacz, indeks „tekst → plik, początek, długość” i nagrania. Tekst bez nagrania czyta włoski głos przeglądarki, jeśli jest. Zmiana włoskiego zdania w treści wymaga nowego nagrania |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
 | `vendor/three.min.js` | three.js r128 (licencja MIT) |
 
