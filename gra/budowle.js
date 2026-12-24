@@ -179,7 +179,7 @@ const T={
   bush(g,s=1,c='#4f7d35',f){const R=g.B.R;g.tag('cespuglio',g=>{for(let i=0;i<5;i++)g.ball('leaf',c,(R()-.5)*.85*s,.3*s,(R()-.5)*.85*s,.7*s,.62*s,.7*s)});if(f)g.tag('fiore',g=>g.spray(3,f,0,.5*s,0,1.2*s,.6*s,1.2*s,{n:7,s:.4,bare:1}))},
   cactus(g,s=1){g.tag('fico',g=>{const R=g.B.R;for(let i=0;i<9;i++){const y=.35+(i/3|0)*.6,x=(R()-.5)*(.5+y*.6),z=(R()-.5)*(.4+y*.5);g.put('plain','#6e9a56',P.orb(),x*s,y*s,z*s,.62*s,.78*s,.16*s,R()*3,0,(R()-.5)*.7);if(i>4)g.orb('plain',i%2?'#d8463a':'#f0a63a',x*s,(y+.42)*s,z*s,.17*s,.24*s)}})},
   rock(g,s=1,c='#8f8a84'){g.tag('sasso',g=>{g.ball('rock',c,0,.2*s,0,1.3*s,1*s,1.1*s,1);g.ball('rock',c,.45*s,.1*s,.3*s,.6*s,.45*s,.5*s,1)})},
-  tuft(g,c='#6f8f3f'){const R=g.B.R;for(let i=0;i<3;i++)g.sprig(R()<.3?5:6,c,(R()-.5)*.8,-.03,(R()-.5)*.8,.75+R()*.35,.5+R()*.3)},
+  tuft(g,c='#6f8f3f'){const R=g.B.R;if(g.B.paint){const k='#'+new THREE.Color(c).lerp(new THREE.Color('#cfe08a'),.55).getHexString();for(let i=0;i<2;i++)g.sprig(5,k,(R()-.5)*.6,-.03,(R()-.5)*.6,.5+R()*.2,.42+R()*.2);return}for(let i=0;i<3;i++)g.sprig(R()<.3?5:6,c,(R()-.5)*.8,-.03,(R()-.5)*.8,.75+R()*.35,.5+R()*.3)},
   bloom(g,c='#f0e8d6'){const R=g.B.R;g.tag('fiore',g=>{for(let i=0;i<5;i++){const x=(R()-.5)*.6,z=(R()-.5)*.6,h=.2+R()*.18;g.box('plain','#5f7f3a',x,0,z,.03,h,.03);g.orb('plain',c,x,h+.02,z,.13,.08,.13);g.orb('plain','#f0c33c',x,h+.06,z,.05)}})},
 };
 Object.assign(SWIAT,{house,balcony,windowAt,doorAt,awning,torch,banner,flag,flame,keep,rampart,gatehouse,horse,saddle,sword,shield,F,T,X,IRON,OAK,OAK2,PALE,STEEL,GOLD});

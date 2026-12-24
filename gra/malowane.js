@@ -6,30 +6,33 @@ const DIR=new THREE.Vector3(1,.86,1).normalize(),RT=new THREE.Vector3(1,0,-1).no
 const img=(k,src,o={})=>{if(TEX[k]&&TEX[k].userData_m)return TEX[k];const t=new THREE.TextureLoader().load(src);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;Object.assign(t,o);t.userData_m=1;return TEX[k]=t};
 
 /* ---------- domy: te same wymiary, z których powstał szkic do malowania ---------- */
-const DOMY={domA:{w:5.6,d:5,fl:2,r:'x',door:'z',b:['z10']},domB:{w:4.8,d:5.4,fl:2,r:'z',door:'z',b:['z11']},domC:{w:5.2,d:4.8,fl:3,r:'x',door:'x',b:[]},domD:{w:6.6,d:5,fl:2,r:'x',door:'z',b:['z12'],sign:1},domE:{w:5.2,d:4.8,fl:1,r:'x',door:'z',b:[]},stacja:{w:6,d:5,fl:2,r:'x',door:'z',b:['z10','z11','z12'],sign:1}};
-const dom=(g,n,flip)=>g.card(n,g=>g.tag('casa',g=>{const v=DOMY[n],{w,d,fl}=v,fh=2.3,h=fl*fh+.35,J=.13*(fl-1),W=w+2*J,D=d+2*J,ov=.7,rh=Math.min(w,d)*.5;
+const DOMY={domA:{w:5.6,d:5,fl:2,r:'x',door:'z',b:['z10']},domB:{w:4.8,d:5.4,fl:2,r:'z',door:'z',b:['z11']},domC:{w:5.2,d:4.8,fl:3,r:'x',door:'x',b:[]},domD:{w:6.6,d:5,fl:2,r:'x',door:'z',b:['z12'],sign:1},domE:{w:5.2,d:4.8,fl:1,r:'x',door:'z',b:[]},stacja:{w:6,d:5,fl:2,r:'x',door:'z',b:['z10','z11','z12'],sign:1},
+  weA:{w:5.4,d:4.6,fl:2,hip:1,door:'z',b:['z11']},weB:{w:4.6,d:5.2,fl:3,hip:1,door:'x',b:['x11','x21']},weC:{w:6.2,d:4.8,fl:2,hip:1,door:'z',b:['z10','z12']},weD:{w:4.8,d:4.6,fl:3,hip:1,door:'z',b:['z11']}};
+const dom=(g,n,flip)=>g.card(n,g=>g.tag('casa',g=>{const v=DOMY[n],{w,d,fl}=v,fh=2.3,h=fl*fh+.35,J=v.hip?0:.13*(fl-1),W=w+2*J,D=d+2*J,ov=v.hip?.45:.7,rh=Math.min(w,d)*(v.hip?.36:.5);
   const q=(g,m,c,x,y,z,a,b,e)=>flip?g.box(m,c,z,y,x,e,b,a):g.box(m,c,x,y,z,a,b,e),on=(g,f,u,y,j,a,b,e=.1)=>f==='z'?q(g,'plain','#caa',u,y,d/2+j,a,b,e):q(g,'plain','#caa',w/2+j,y,-u,e,b,a);
   q(g,'rubble','#aaa',0,0,0,w,fh+.05,d);if(fl>1)q(g,'plaster','#eee',0,fh+.05,0,W,h-fh-.05,D);
-  for(const[f,L]of[['z',w],['x',d]]){const k=Math.max(1,Math.floor((L-.6)/1.65));for(let i=0;i<fl;i++)for(let e=0;e<k;e++){const u=(e-(k-1)/2)*(L-.4)/k,j=.13*i,y=i*fh+.92;if(!i&&f===v.door&&e===(k>>1)){g.tag('porta',g=>on(g,f,u,0,.02,1.2,2.4));continue}g.tag('finestra',g=>on(g,f,u,y,j+.02,1.25,1.1));if(v.b.includes(f+i+e))g.tag('balcone',g=>on(g,f,u,i*fh+.25,j+.42,1.6,.85,.84))}}
-  const ax=(v.r==='x')!==!!flip;g.tag('tetto',g=>{const S=v.r==='x'?D+2*ov:W+2*ov,L=v.r==='x'?W+2*ov:D+2*ov;g.put('snow','#fff',P.gable(),0,h,0,S,rh+.08,L,ax?PI/2:0)});
-  const c=v.r==='x'?[-W*.24,0]:[0,-D*.2];g.tag('camino',g=>q(g,'rubble','#a88',c[0],h+rh*.6,c[1],.7,rh*.4+.8,.7));const m=new THREE.Vector3(flip?c[1]:c[0],h+rh+1,flip?c[0]:c[1]).applyMatrix4(g.M);if(g.B.R()<.5)g.B.smoke.push(m);
+  for(const[f,L]of[['z',w],['x',d]]){const k=Math.max(1,Math.floor((L-.6)/1.65));for(let i=0;i<fl;i++)for(let e=0;e<k;e++){const u=(e-(k-1)/2)*(L-.4)/k,j=v.hip?0:.13*i,y=i*fh+.92;if(!i&&f===v.door&&e===(k>>1)){g.tag('porta',g=>on(g,f,u,0,.02,1.2,2.4));continue}g.tag('finestra',g=>on(g,f,u,y,j+.02,1.25,1.1));if(v.b.includes(f+i+e))g.tag('balcone',g=>on(g,f,u,i*fh+.25,j+.42,1.6,.85,.84))}}
+  const ax=(v.r==='x')!==!!flip;g.tag('tetto',g=>{if(v.hip){q0(g,h,rh,W+2*ov,D+2*ov,flip);return}const S=v.r==='x'?D+2*ov:W+2*ov,L=v.r==='x'?W+2*ov:D+2*ov;g.put('snow','#fff',P.gable(),0,h,0,S,rh+.08,L,ax?PI/2:0)});
+  const c=v.hip?[-w*.2,-d*.12]:v.r==='x'?[-W*.24,0]:[0,-D*.2];g.tag('camino',g=>q(g,'rubble','#a88',c[0],h+rh*.6,c[1],.7,rh*.4+.8,.7));const m=new THREE.Vector3(flip?c[1]:c[0],h+rh+1,flip?c[0]:c[1]).applyMatrix4(g.M);if(g.B.R()<.5)g.B.smoke.push(m);
   if(v.sign)g.tag('insegna',g=>q(g,'wood','#a33',w/2-.6,2.2,d/2+.62,.08,.85,.66));
   const L=new THREE.Vector3(flip?d/2+.5:0,1.6,flip?0:d/2+.5).applyMatrix4(g.M);L.dom=1;g.B.lamps.push(L)}),{flip,fold:flip?[v2(n).d,v2(n).w]:[v2(n).w,v2(n).d]});
-const v2=n=>DOMY[n],house0=SWIAT.house;
+const v2=n=>DOMY[n],q0=(g,h,rh,a,b,f)=>g.put('tile','#b8593c',P.hip(),0,h,0,f?b:a,rh+.08,f?a:b),house0=SWIAT.house;
 SWIAT.house=(g,o)=>{if(!(g.B.paint&&o.paint))return house0(g,o);dom(g,o.paint,v2(o.paint).door!==(o.front||'z'));return 0};
-SWIAT.domy=()=>Object.keys(DOMY).filter(n=>O.s[n]&&n!=='stacja');
+SWIAT.domy=(p='dom',niskie)=>Object.keys(DOMY).filter(n=>O.s[n]&&n.startsWith(p)&&!(niskie&&DOMY[n].fl>2));
 SWIAT.dimy=(n,front)=>{const v=v2(n);return v.door===front?{w:v.w,d:v.d}:{w:v.d,d:v.w}};
 
 /* ---------- kartka: zapamiętuje bryłę, w której miejsce wchodzi obraz ---------- */
-Pen.prototype.card=function(name,draw,o={}){const B=this.B;if(!B.paint||!O.s[name]){draw(this);return this}const from={};for(const k in B.b)from[k]=B.b[k].p.length;draw(this);const r=[];for(const k in B.b)if(B.b[k].p.length>(from[k]||0))r.push([k,from[k]||0,B.b[k].p.length]);B.cards.push({name,r,o,C:new THREE.Vector3().setFromMatrixPosition(this.M),M:this.M.clone()});return this};
+Pen.prototype.card=function(name,draw,o={}){const B=this.B;if(B.lato&&O.s[name+'L'])name+='L';if(!B.paint||!O.s[name]){draw(this);return this}const from={};for(const k in B.b)from[k]=B.b[k].p.length;draw(this);const r=[];for(const k in B.b)if(B.b[k].p.length>(from[k]||0))r.push([k,from[k]||0,B.b[k].p.length]);B.cards.push({name,r,o,C:new THREE.Vector3().setFromMatrixPosition(this.M),M:this.M.clone()});return this};
 // rzecz obrócona o ćwierć obrotu dostaje obraz odbity w lustrze
 const turned=g=>{const e=g.M.elements;return Math.abs(e[8])>Math.abs(e[0])*1.01};
 const wrap=(ob,k,name,o)=>{const f=ob[k];if(!f)return;ob[k]=function(g,...a){const n=typeof name==='function'?name(g,a):name;if(!g.B.paint||!n||!O.s[n])return f.call(ob,g,...a);let r;g.card(n,g=>{r=f.call(ob,g,...a)},{flip:turned(g),...(typeof o==='function'?o(g,a):o)});return r}};
 SWIAT.wrapCard=wrap;
 wrap(SWIAT.T,'pine',g=>['swierk1','swierk2','swierk3'].filter(n=>O.s[n])[g.B.R()*3|0]||'swierk1',g=>({flip:g.B.R()<.5,fit:'h',k:1.12,lift:1}));
+const obie=g=>({flip:g.B.R()<.5,fit:'h',lift:1});wrap(SWIAT.T,'tree',(g,a)=>a[2]?'':g.B.R()<.6?'drzewo1':'drzewo2',g=>({...obie(g),k:1.25}));wrap(SWIAT.T,'bush','krzak',obie);
+wrap(SWIAT.X,'pole',(g,a)=>a[0]==='#2a5d84'?'palo_b':'palo_r',{k:.68,dy:1.25,lift:1.2});wrap(SWIAT.X,'gondola','gondola',{k:.98,lift:1.6});wrap(SWIAT.X,'ship','statek',{lift:1.6});wrap(SWIAT.X,'well','pozzo',{k:1.02,dy:.2});
 wrap(SWIAT.X,'stall',(g,a)=>'stragan_'+(a[1]||['mela'])[0]);
-for(const[k,n]of Object.entries({barrel:'beczka',keg:'barylka',crate:'skrzynia',sack:'worki',bucket:'wiadro',broom:'miotla',logs:'polana',axe:'siekiera',ladder:'drabina',pot:'donica',hay:'siano',sword:'miecz',drum:'beben',campfire:'ognisko',bench:'lawka',table:'stol',chest:'kufer',rack:'stojak',forge:'kuznia',bell:'dzwon',lectern:'pulpit',key:'klucz',torch:'pochodnia',signpost:'drogowskaz',snowman:'balwan',xmas:'choinka',hen:'kura',cat:'kot',dog:'pies',horse:'kon',sheep:'owca'}))wrap(SWIAT.X,k,n);
-wrap(SWIAT.X,'basket',(g,a)=>'kosz_'+(a[0]||'mela'));wrap(SWIAT.X,'cart',(g,a)=>(a[0]||'hay')==='hay'?'woz':'');
+for(const[k,n]of Object.entries({barrel:'beczka',keg:'barylka',crate:'skrzynia',sack:'worki',bucket:'wiadro',broom:'miotla',logs:'polana',axe:'siekiera',ladder:'drabina',pot:'donica',hay:'siano',sword:'miecz',drum:'beben',campfire:'ognisko',bench:'lawka',table:'stol',chest:'kufer',rack:'stojak',forge:'kuznia',bell:'dzwon',lectern:'pulpit',key:'klucz',torch:'pochodnia',signpost:'drogowskaz',snowman:'balwan',xmas:'choinka',masks:'maski',mirror:'lustro',anchor:'kotwica',net:'siec',tent:'namiot',flagpole:'choragiew',hen:'kura',cat:'kot',dog:'pies',horse:'kon',sheep:'owca'}))wrap(SWIAT.X,k,n);
+wrap(SWIAT.X,'basket',(g,a)=>'kosz_'+(a[0]||'mela'));wrap(SWIAT.X,'cart',(g,a)=>({hay:'woz',barrel:'woz_beczki'})[a[0]||'hay']||'');
 // zimą między skałami rosną krzaki i sterczą pniaki
 SWIAT.zimowe=r=>['glaz','skalka','glaz','skalka'][r()*4|0];
 
@@ -64,7 +67,7 @@ SWIAT.obrazy=(S,mesh,things)=>{const B=S.B,cs=B.cards;if(!cs||!cs.length)return;
   cs.sort((p,q)=>p.C.dot(DIR)-q.C.dot(DIR));const by={};
   for(const c of cs){const s=O.s[c.name],A=O.a[s.a],t=by[s.a]||(by[s.a]={p:[],n:[],u:[],g:[],c:[],f:[]}),fl=c.o.flip?-1:1;let a0,a1,b0,b1;
     if(s.g){[a0,a1,b0,b1]=s.g.map(v=>v*(c.o.k||1));if(fl<0)[a0,a1]=[-a1,-a0]}
-    else{const[x0,x1,y0,y1]=c.box,k=(c.o.k||s.k||1),r=s.w/(s.n||1)/s.h;let w=(x1-x0)*k;if((c.o.fit||s.fit)==='h')w=(y1-y0)*k*r;else if((c.o.fit||s.fit)!=='w')w=Math.sqrt(w*(y1-y0)*k*r);const m=(x0+x1)/2;a0=m-w/2;a1=m+w/2;b0=y0+(s.dy||0);b1=b0+w/r}
+    else{const[x0,x1,y0,y1]=c.box,k=(c.o.k||s.k||1),r=s.w/(s.n||1)/s.h;let w=(x1-x0)*k;if((c.o.fit||s.fit)==='h')w=(y1-y0)*k*r;else if((c.o.fit||s.fit)!=='w')w=Math.sqrt(w*(y1-y0)*k*r);const m=(x0+x1)/2;a0=m-w/2;a1=m+w/2;b0=y0+(c.o.dy||0);b1=b0+w/r}
     c.q=[a0,a1,b0,b1];const f=c.f={p:[],n:[],u:[]};
     const V=(a,b)=>{const u=fl>0?(a-a0)/(a1-a0):(a1-a)/(a1-a0),v=(b-b0)/(b1-b0);return[(s.x+u*s.w/(s.n||1))/A.w,1-(s.y+(1-v)*s.h)/A.h]};
     const quad=(pts,at,nr)=>{const Q=pts.map(p=>[...at(p[0],p[1]),...V(p[0],p[1])]);for(const i of[0,1,2,0,2,3]){f.p.push(Q[i][0],Q[i][1],Q[i][2]);f.u.push(Q[i][3],Q[i][4]);f.n.push(...nr)}};
