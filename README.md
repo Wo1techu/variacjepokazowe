@@ -19,6 +19,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/ui.js`, `gra/styl.css` | Okna, lekcje, pojedynki, gry, mapa |
 | `gra/silnik.js`, `gra/miasta.js`, `gra/budowle.js`, `gra/postacie.js`, `gra/swiat.js` | Świat 3D rysowany w całości kodem |
 | `gra/farby.js` | Faktury, liście, filtr obrazu i ramy okien |
+| `gra/malowane.js`, `gra/obrazy.js`, `gra/ludzie.js` | Malowane Ortisei: obrazy domów, rzeczy, zwierząt i ludzi ustawione w miejscu brył |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
 | `vendor/three.min.js` | three.js r128 (licencja MIT) |
 

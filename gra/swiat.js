@@ -87,7 +87,7 @@ const P={
 const UVS={stone:.5,cobble:.25,slab:.25,plaster:.22,tile:.5,wood:.6,leaf:.55,rock:.2,plain:.5,snow:.2,glow:1,shingle:.5,thatch:.4,lead:1.3,leadlit:1.3,rubble:.24,cloth:.8,rug:.36,rug2:.36,dirt:.25,grass:.25};
 const _v=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Color(),_e=new THREE.Euler(),_q=new THREE.Quaternion(),_s=new THREE.Vector3(),_m=new THREE.Matrix4();
 class Batch{
-  constructor(seed=1){this.b={};this.R=rng(seed);this.things=[];this.deep=0}
+  constructor(seed=1){this.b={};this.R=rng(seed);this.things=[];this.deep=0;this.cards=[];this.paint=false}
   add(mat,color,geo,M,sx,sy,sz,jit=.05){
     const t=this.b[mat]||(this.b[mat]={p:[],n:[],u:[],c:[]}),k=UVS[mat]||.5,{p,n}=geo;
     _c.set(color).convertSRGBToLinear();const j=1+(this.R()-.5)*2*jit,r=_c.r*j,g=_c.g*j,b=_c.b*j;
@@ -105,7 +105,7 @@ class Batch{
   build(mats){const g=new THREE.Group();for(const k in this.b){const t=this.b[k],q=new THREE.BufferGeometry();
     q.setAttribute('position',new THREE.Float32BufferAttribute(t.p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(t.n,3));
     q.setAttribute('uv',new THREE.Float32BufferAttribute(t.u,2));q.setAttribute('color',new THREE.Float32BufferAttribute(t.c,3));
-    const m=new THREE.Mesh(q,mats[k]);m.castShadow=m.receiveShadow=k!=='glow'&&k!=='leadlit';if(k==='spray')m.castShadow=false;g.add(m)}return g}
+    const m=new THREE.Mesh(q,mats[k]);m.userData.k=k;m.castShadow=m.receiveShadow=k!=='glow'&&k!=='leadlit';if(k==='spray')m.castShadow=false;g.add(m)}return g}
 }
 class Pen{
   constructor(B,M){this.B=B;this.M=M}

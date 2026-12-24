@@ -5,7 +5,7 @@ const IRON='#2d2a2c',OAK='#5e3f29',OAK2='#7b5636',PALE='#a97c4b',STEEL='#c3cad3'
 const v3=(g,x,y,z)=>new THREE.Vector3(x,y,z).applyMatrix4(g.M);
 
 /* ---------- drobnica ---------- */
-const flame=(g,x,y,z,s=1)=>{g.cone('glow',FLAME[1],x,y,z,.24*s,.5*s,6);g.cone('glow',FLAME[0],x+.02,y,z+.03,.17*s,.4*s,6);g.cone('glow',FLAME[2],x,y,z+.05,.1*s,.26*s,5)};
+const flame=(g,x,y,z,s=1)=>{const B=g.B,a=B.paint&&B.ognie?(B.b.glow?B.b.glow.p.length:0):-1;g.cone('glow',FLAME[1],x,y,z,.24*s,.5*s,6);g.cone('glow',FLAME[0],x+.02,y,z+.03,.17*s,.4*s,6);g.cone('glow',FLAME[2],x,y,z+.05,.1*s,.26*s,5);if(a>=0){B.ukryte.push(['glow',a,B.b.glow.p.length]);B.ognie.push([v3(g,x,y,z+.02),s])}};
 const torch=(g,x,y,z)=>g.tag('torcia',g=>{g.box('plain',IRON,x,y,z,.07,.3,.05);g.cyl('wood',OAK,x,y-.12,z+.02,.08,.62,{s:6,rx:.38});g.cyl('plain',IRON,x,y+.42,z+.24,.17,.12,{s:7,t:1.2});flame(g,x,y+.5,z+.25,.85);g.B.lamps.push(v3(g,x,y+.6,z+.4))});
 const flowerBox=(g,y,cols)=>g.tag('fiore',g=>{const R=g.B.R;g.box('wood',OAK2,0,y,.16,.78,.14,.2);for(let i=0;i<6;i++)g.ball('leaf',R()<.45?'#4f7d35':cols[R()*cols.length|0],-.32+i*.13,y+.2,.17,.17,.17,.18,0)});
 const windowAt=(g,o)=>g.tag('finestra',g=>{const R=g.B.R,w=o.ww||.6,h=o.wh||.9,lit=R()<o.lit,m=lit?'leadlit':'lead',c=lit?['#ffcf7a','#ffb95e','#ffe0a0'][R()*3|0]:'#7f9cab';
@@ -63,7 +63,8 @@ const house=(g,o)=>{let H0=0;g.tag('casa',g=>{const R=g.B.R,{w,d,fl}=o,fh=o.fh||
 
 /* ---------- mury i brama ---------- */
 const merlons=(g,L,y,c,d=.4)=>{const n=Math.max(2,Math.round(L/.95));for(let i=0;i<n;i++)g.box('rubble',c,(i-(n-1)/2)*L/n,y,0,L/n*.56,.62,d)};
-const keep=(g,w,h,c,o={})=>g.tag('torre',g=>{g.cyl('rubble',c,0,0,0,w*1.12,.7,{s:14});g.cyl('rubble',c,0,0,0,w,h,{s:14,t:.93});g.cyl('stone',o.trim||c,0,h*.5,0,w*1.02,.16,{s:14});for(let i=0;i<14;i++){const a=i/14*PI*2;g.box('stone',c,Math.cos(a)*w*.5,h-.35,Math.sin(a)*w*.5,.24,.4,.24,-a)}g.cyl('rubble',c,0,h,0,w*1.16,.55,{s:14});
+const keep=(g,w,h,c,o={})=>g.B.paint&&o.roof&&g.card?g.card('baszta',g=>keep0(g,w,h,c,o),{fold:[1.9,1.9],k:(h+.55+w*1.25)/7.6}):keep0(g,w,h,c,o);
+const keep0=(g,w,h,c,o={})=>g.tag('torre',g=>{g.cyl('rubble',c,0,0,0,w*1.12,.7,{s:14});g.cyl('rubble',c,0,0,0,w,h,{s:14,t:.93});g.cyl('stone',o.trim||c,0,h*.5,0,w*1.02,.16,{s:14});for(let i=0;i<14;i++){const a=i/14*PI*2;g.box('stone',c,Math.cos(a)*w*.5,h-.35,Math.sin(a)*w*.5,.24,.4,.24,-a)}g.cyl('rubble',c,0,h,0,w*1.16,.55,{s:14});
   for(const[a,y]of[[.8,h*.62],[1.5,h*.3],[.2,h*.35]]){const x=Math.cos(a)*w*.49,z=Math.sin(a)*w*.49;g.box(o.lit?'glow':'plain',o.lit?'#ffb95e':'#1c1a1e',x,y,z,.12,.75,.2,-a)}
   if(o.roof){g.cone('shingle',o.roof,0,h+.55,0,w*1.45,w*1.25,14);g.orb('plain',GOLD,0,h+.6+w*1.25,0,.2);if(o.snow)g.cone('snow','#f4f8ff',0,h+.75+w*.35,0,w*1.05,w*.95,14)}else for(let i=0;i<8;i++){const a=i/8*PI*2;g.box('rubble',c,Math.cos(a)*w*.5,h+.55,Math.sin(a)*w*.5,.28,.55,w*.24,-a)}});
 const rampart=(g,L,c,o={})=>g.tag('muro',g=>{const h=o.h||2.6;g.box('rubble',c,0,-.6,0,L,h+.6,.9);g.box('rubble',c,0,-.6,0,L,1.1,1.15);g.box('stone',c,0,h,0,L,.14,1.1);const s=g.sub(0,h+.12,.36);merlons(s,L,0,c,.34);if(o.snow)g.box('snow','#f4f8ff',0,h+.13,-.1,L,.08,.6)});
