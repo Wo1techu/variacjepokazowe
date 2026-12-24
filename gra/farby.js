@@ -69,12 +69,18 @@ Pen.prototype.ball=function(m,c,x,y,z,w,h=w,d=w,k=1){if(m!=='leaf')return ball.c
 
 /* ---------- filtr: wyostrzenie, stłumione barwy i drobny raster jak w grach z lat 90. ---------- */
 const filter=(R3,phone)=>{const gl2=R3.capabilities.isWebGL2,T=gl2&&!phone&&THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(4,4):new THREE.WebGLRenderTarget(4,4);if('samples'in T)T.samples=4;T.texture.encoding=THREE.sRGBEncoding;T.texture.generateMipmaps=false;T.texture.minFilter=T.texture.magFilter=THREE.LinearFilter;
-  const u={t:{value:T.texture},px:{value:new THREE.Vector2()},big:{value:1}},m=new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 q;uniform sampler2D t;uniform vec2 px;uniform float big;
-  void main(){vec3 c=texture2D(t,q).rgb;vec2 a=vec2(px.x,0.),b=vec2(0.,px.y);vec3 s=(texture2D(t,q+a).rgb+texture2D(t,q-a).rgb+texture2D(t,q+b).rgb+texture2D(t,q-b).rgb)*.25;
+  const T2=new THREE.WebGLRenderTarget(4,4);T2.texture.encoding=THREE.sRGBEncoding;T2.texture.generateMipmaps=false;T2.texture.minFilter=T2.texture.magFilter=THREE.LinearFilter;T2.scissorTest=true;const C=new THREE.Vector3();
+  const u={t:{value:T.texture},t2:{value:T2.texture},ok:{value:new THREE.Vector4(0,0,1,0)},px:{value:new THREE.Vector2()},big:{value:1}},m=new THREE.ShaderMaterial({uniforms:u,depthTest:false,depthWrite:false,toneMapped:false,vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 q;uniform sampler2D t,t2;uniform vec2 px;uniform vec4 ok;uniform float big;
+  // ok = środek i promień okna w pikselach oraz jego siła: to, co zasłania bohatera, robi się miękko półprzezroczyste
+  float W;vec3 G(vec2 p){vec3 a=texture2D(t,p).rgb;return W>0.?mix(a,texture2D(t2,p).rgb,W):a;}
+  void main(){W=ok.w>0.?ok.w*(1.-smoothstep(.42,1.,length(gl_FragCoord.xy-ok.xy)/ok.z)):0.;vec3 c=G(q);vec2 a=vec2(px.x,0.),b=vec2(0.,px.y);vec3 s=(G(q+a)+G(q-a)+G(q+b)+G(q-b))*.25;
   c=clamp(c+clamp((c-s)*1.15,-.16,.16),0.,1.);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.84);c=mix(c,c*c*(3.-2.*c),.2);c=pow(c,vec3(.9));c*=mix(vec3(.93,.95,1.04),vec3(1.04,1.,.93),smoothstep(.05,.6,l));
   vec2 v=q-.5;c*=1.04-dot(v,v)*.5;vec2 p=mod(floor(gl_FragCoord.xy/big),4.);float d=mod(p.x*2.+mod(p.y,2.)*3.+floor(p.y*.5),4.)/4.+mod(p.x+p.y*2.,4.)/16.;c=floor(c*40.+d)/40.;gl_FragColor=vec4(c,1.);}`});
   const sc=new THREE.Scene(),cm=new THREE.Camera(),z=new THREE.Vector2(),me=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m);me.frustumCulled=false;sc.add(me);
-  return{size(){R3.getDrawingBufferSize(z);T.setSize(z.x,z.y);u.px.value.set(1/z.x,1/z.y);u.big.value=Math.max(1,Math.round(R3.getPixelRatio()))},draw(scene,cam){R3.setRenderTarget(T);R3.render(scene,cam);SWIAT.stat=[R3.info.render.triangles,R3.info.render.calls];R3.setRenderTarget(null);const a=R3.shadowMap.autoUpdate;R3.render(sc,cm);R3.shadowMap.autoUpdate=a}}};
+  return{size(){R3.getDrawingBufferSize(z);T.setSize(z.x,z.y);T2.setSize(z.x,z.y);u.px.value.set(1/z.x,1/z.y);u.big.value=Math.max(1,Math.round(R3.getPixelRatio()))},draw(scene,cam,sila=0){R3.setRenderTarget(T);R3.render(scene,cam);SWIAT.stat=[R3.info.render.triangles,R3.info.render.calls];u.ok.value.w=0;
+    if(sila>.01){const U=SWIAT.U,R=3.7;C.copy(U.uHero.value).project(cam);const r=R*z.y*cam.zoom/(cam.top-cam.bottom),x=(C.x+1)/2*z.x,y=(C.y+1)/2*z.y,x0=Math.max(0,Math.floor(x-r-2)),y0=Math.max(0,Math.floor(y-r-2));
+      u.ok.value.set(x,y,r,sila);T2.scissor.set(x0,y0,Math.max(1,Math.min(z.x,x+r+2)-x0),Math.max(1,Math.min(z.y,y+r+2)-y0));U.uDziura.value=1;R3.setRenderTarget(T2);R3.render(scene,cam);U.uDziura.value=0}
+    R3.setRenderTarget(null);const a=R3.shadowMap.autoUpdate;R3.render(sc,cm);R3.shadowMap.autoUpdate=a}}};
 
 /* ---------- skóra, kamień i okucia dla okien ---------- */
 const frames=()=>{const css=document.documentElement.style,url=c=>`url(${c.toDataURL()})`,R=rng(99);

@@ -217,7 +217,7 @@ const loop=t=>{if(hidden)return;requestAnimationFrame(loop);const dt=Math.min(.0
   if(!E.paused&&!E.fight){let dx=0,dz=0;if(keys.u){dx--;dz--}if(keys.d){dx++;dz++}if(keys.l){dx--;dz++}if(keys.r){dx++;dz--}
     if(holdPt){holdPt.t+=dt;if(holdPt.t>.28){const g=ground(holdPt.e);path=[];marker.visible=false;if(Math.hypot(g[0]-p.x,g[1]-p.z)>.6){dx=g[0]-p.x;dz=g[1]-p.z}}}
     if(!dx&&!dz&&path.length){dx=path[0][0]-p.x;dz=path[0][1]-p.z;if(Math.hypot(dx,dz)<.22){path.shift();if(!path.length)marker.visible=false;dx=dz=0}}
-    const sp=(E.ride?9.5:5.2);if(dx||dz){const l=Math.hypot(dx,dz),a=p.x,b=p.z;moving=walk(h,dx/l,dz/l,Math.min(sp*dt,path.length?l:9))?1:0;const q=Math.hypot(p.x-a,p.z-b);if(q>.001)turn(h,Math.atan2(p.x-a,p.z-b),.25);if(path.length&&q<sp*dt*.2){stepT+=dt;if(stepT>.5){path=[];goal=null;marker.visible=false;stepT=0}}else stepT=0;stepD+=q;if(stepD>.7){stepD=0;see();E.on.pos?.(E.town,p.x,p.z)}}
+    const sp=(E.ride?9.5:4.8);if(dx||dz){const l=Math.hypot(dx,dz),a=p.x,b=p.z;moving=walk(h,dx/l,dz/l,Math.min(sp*dt,path.length?l:9))?1:0;const q=Math.hypot(p.x-a,p.z-b);if(q>.001)turn(h,Math.atan2(p.x-a,p.z-b),.25);if(path.length&&q<sp*dt*.2){stepT+=dt;if(stepT>.5){path=[];goal=null;marker.visible=false;stepT=0}}else stepT=0;stepD+=q;if(stepD>.7){stepD=0;see();E.on.pos?.(E.town,p.x,p.z)}}
     if(goal&&Math.hypot(p.x-goal.x,p.z-goal.z)<reach(goal))arrive();
     E.near=null;let bd=2.5;for(const n of E.npcs){if(n.state==='ok'&&gone(n))continue;const d=Math.hypot(p.x-n.x,p.z-n.z)-(n.kind==='boss'?1:0);if(d<bd){bd=d;E.near=n}}if(E.near!==nearWas){nearWas=E.near;E.on.near?.(E.near)}}
   E.scoot.visible=E.ride;if(E.ride){const a=E.hero.t;E.scoot.position.y=moving?Math.abs(Math.sin(a))*.07:0;E.scoot.rotation.x=moving?Math.sin(a*2)*.02:0;E.hoofs.forEach((m,i)=>{m.rotation.x=moving?Math.sin(a+(i===0||i===3?0:Math.PI))*.6:0})}E.hero.pose(dt,moving,E.ride);duelTick(dt);
@@ -237,7 +237,15 @@ const loop=t=>{if(hidden)return;requestAnimationFrame(loop);const dt=Math.min(.0
   if(snow){const a=snow.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*(1.5+(i%5)*.25);if(y<0)y+=22;a.setY(i,y);a.setX(i,a.getX(i)+Math.sin(time+i)*dt*.35)}a.needsUpdate=true;snow.position.set(smooths.x+6,0,smooths.z+6)}
   for(const m of puffs){const{v,k,o}=m.userData,f=(time*(k<0?.9:k>1?.07:.16)+o)%1;if(k<0){const a=o*40;m.position.set(v.x+Math.cos(a)*f*.8,v.y+.8*f*(1-f)*4-f*2.4,v.z+Math.sin(a)*f*.8);m.scale.setScalar(.16);m.material.opacity=.75*(1-f)}else{m.position.set(v.x+f*k*2.2+Math.sin(time*.6+o*9)*.2,v.y+f*(k>1?9:3.2),v.z-f*k);m.scale.setScalar(k*(.7+f*2.4));m.material.opacity=.34*(1-f)*Math.min(1,f*6)}}
   gulls.forEach(g=>{const u=g.userData,a=time*u.s+u.o;g.position.set(smooths.x+Math.cos(a)*u.r+3,u.y,smooths.z+Math.sin(a)*u.r+3);g.rotation.y=-a;g.rotation.z=.25;g.scale.y=1;g.scale.y=1+Math.sin(time*6+u.o)*.8});
-  post.draw(scene,cam);miniT-=dt;if(miniT<0){miniT=.12;drawMini()}if(portrait.on&&!E.paused)portrait.draw(dt)};
+  slonT-=dt;if(slonT<0){slonT=.08;slon=zaslania()}okno+=((slon?.84:0)-okno)*(1-Math.pow(.002,dt));post.draw(scene,cam,okno);miniT-=dt;if(miniT<0){miniT=.12;drawMini()}if(portrait.on&&!E.paused)portrait.draw(dt)};
+// domy i drzewa stojące między bohaterem a kamerą: ich obrysy dostaje shader, który chowa je w drugim rysowaniu
+const zaslania=()=>{const p=E.hero.root.position,d=[DIR.x,DIR.y,DIR.z],hit=b=>{for(const[r,y]of[[0,.5],[0,1.5],[0,2.4],[-.5,1.3],[.5,1.3]]){const o=[p.x+r*.7,p.y+y,p.z-r*.7];let a=.5,z=40;for(let c=0;c<3;c++){let u=(b[c]-o[c])/d[c],v=(b[c+3]-o[c])/d[c];if(u>v)[u,v]=[v,u];a=Math.max(a,u);z=Math.min(z,v)}if(a<z)return true}return false};
+  // okapy i balkony wystają poza ścianę, więc od strony kamery brzeg się nie liczy: dom za plecami nie znika
+  const L=[];for(const t of E.things){const b=t.b,h=b[4]-b[1];const w=Math.max(b[3]-b[0],b[5]-b[2])>3.4?.9:0;if(h>1.6&&hit([b[0],b[1],b[2],b[3]-w,b[4]-h*.12,b[5]-w]))L.push([b[0],b[2],b[3],b[5]])}for(const b of S.boxes)if(Math.max(b[2]-b[0],b[3]-b[1])>3.2&&hit([b[0],p.y,b[1],b[2]-.3,p.y+4,b[3]-.3]))L.push(b);
+  // większe obrysy pochłaniają mniejsze, żeby starczyło miejsca
+  const pole=b=>(b[2]-b[0])*(b[3]-b[1]),O=[];for(const b of L.sort((a,b)=>pole(b)-pole(a)))if(O.length<6&&!O.some(o=>b[0]>=o[0]-.6&&b[1]>=o[1]-.6&&b[2]<=o[2]+.6&&b[3]<=o[3]+.6))O.push(b);
+  if(O.length)U.uKto.value.forEach((v,i)=>{const b=O[i];b?v.set(b[0]-.7,b[1]-.7,b[2]+.7,b[3]+.7):v.set(1e3,1e3,1e3,1e3)});return O.length>0};
+let slonT=0,slon=false,okno=0;
 let skip=0,stepD=0,nearWas=null,lampT=0,miniT=0;
 const cellsNear=(x,z)=>{const p=E.hero.root.position;if(Math.hypot(p.x-x,p.z-z)<12)return true;for(const c of cellsSeen){const[i,j]=c.split('.').map(Number);if(Math.hypot(i*4-46-x,j*4-46-z)<9)return true}return false};
 

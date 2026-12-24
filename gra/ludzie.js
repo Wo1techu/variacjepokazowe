@@ -18,16 +18,21 @@ POSTACIE.person=(l,mats,seed)=>{const w=old(l,mats,seed),k=key(l,seed);if(!k||!L
   const H=WZ[k],g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),n=g.attributes.normal,uv=g.attributes.uv,U0=[...uv.array];for(let i=0;i<4;i++)n.setXYZ(i,0,.55,.83);
   const m=new THREE.MeshLambertMaterial({map:tex(k+'_przod'),emissive:0xffffff,emissiveIntensity:.3,emissiveMap:tex(k+'_przod'),transparent:true,alphaTest:.3,side:THREE.DoubleSide});m.onBeforeCompile=mats.plain.onBeforeCompile;m.customProgramCacheKey=mats.plain.customProgramCacheKey;const farba=k==='bohater'?ubierz(m,l,mats.plain):null;
   const s=new THREE.Mesh(g,m),h=new THREE.Group();h.add(s);h.scale.set(1/1.1,1/1.32,1/1.1);
+  // cień sylwetki położony na ziemi, w tę samą stronę co cienie domów
+  const g2=new THREE.BufferGeometry();g2.setIndex(g.index);g2.setAttribute('uv',uv);const cp=new THREE.BufferAttribute(new Float32Array(12),3);g2.setAttribute('position',cp);
+  const cm=new THREE.MeshBasicMaterial({map:m.map,color:0,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide}),cien=new THREE.Mesh(g2,cm);cien.renderOrder=1;cien.frustumCulled=false;h.add(cien);
   for(const q of[w.body,w.head,w.legL,w.legR,w.armL,w.armR])q.traverse(o=>{if(o.isMesh)o.layers.disable(0)});
   const pose=w.pose,krok=!!LUDZIE[k+'_krok_przod'];w.root.add(h);if(krok){tex(k+'_krok_przod');tex(k+'_krok_tyl');if(farba)for(const n in SRED)maska(n)}let fr=-1,cyk=0;
   w.pose=function(dt,speed,ride){pose.call(this,dt,speed,ride);const world=w.root.parent&&w.root.parent.type!=='Scene',cam=world?Math.PI/4:0,r=w.root.rotation.y-cam,back=world&&Math.cos(r)<-.05;
     // obraz stoi pionowo, więc rozciągamy go o skrót kamery
     const st=world?1.167:1,flip=Math.sin(r)>.02?-1:1,go=krok&&speed&&!ride;let M,cx=.5,hh=1,f=-1;
-    if(go){cyk+=dt*(k==='bohater'?8.2:6.6);f=Math.floor(cyk)%8;const q=MIARY[k+'_krok_'+(back?'tyl':'przod')];M=q.w;cx=q.cx;hh=q.h;m.map=m.emissiveMap=tex(k+'_krok_'+(back?'tyl':'przod'))}
+    if(go){cyk+=dt*(k==='bohater'?14.5:6.6);f=Math.floor(cyk)%8;const q=MIARY[k+'_krok_'+(back?'tyl':'przod')];M=q.w;cx=q.cx;hh=q.h;m.map=m.emissiveMap=tex(k+'_krok_'+(back?'tyl':'przod'))}
     else{cyk=0;m.map=m.emissiveMap=tex(k+(back&&LUDZIE[k+'_tyl']?'_tyl':'_przod'));M=back?MIARY[k].b:MIARY[k].w;cx=MIARY[k][back?'d':'c']||.5}
     if(farba)farba(k+(go?'_krok':'')+(back?'_tyl':'_przod'));
     if(f!==fr){fr=f;for(let i=0;i<4;i++)uv.setX(i,f<0?U0[i*2]:(f+U0[i*2])/8);uv.needsUpdate=true}
     const b=speed&&!go?Math.abs(Math.cos(this.t))*.07:0,br=1+(speed?0:Math.sin(this.t)*.006);
-    s.scale.set(H*hh*M*flip,H*hh*st*br,1);s.position.x=(.5-cx)*H*hh*M*flip;s.position.y=b+(ride?.75:0)-(go?.04:0);s.rotation.z=speed&&!go?Math.sin(this.t)*.035:0;h.rotation.y=cam-w.root.rotation.y};
+    s.scale.set(H*hh*M*flip,H*hh*st*br,1);s.position.x=(.5-cx)*H*hh*M*flip;s.position.y=b+(ride?.75:0);
+    // stopa bliżej kamery jest na obrazie niżej, więc postać staje krok bliżej: ziemia i cień wypadają między stopami
+    const e=world&&!ride?H*(go?(back?.075:.05):.045)/.52:0;s.position.z=e;cien.visible=world&&!ride;if(cien.visible){cm.map=m.map;const w=H*hh*M,z=-H*.34;cien.position.set(s.position.x,.05,e);cien.scale.set(1,1,1);cp.setXYZ(0,-w/2*flip+H*.42,0,z);cp.setXYZ(1,w/2*flip+H*.42,0,z);cp.setXYZ(2,-w/2*flip,0,0);cp.setXYZ(3,w/2*flip,0,0);cp.needsUpdate=true}s.rotation.z=speed&&!go?Math.sin(this.t)*.035:0;h.rotation.y=cam-w.root.rotation.y};
   w.pose(0,0);return w};
 }

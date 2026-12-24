@@ -54,13 +54,12 @@ const textures=()=>{
 };
 
 /* ---------- wspólne dopiski do shaderów: mgła wojny, zapomnienie, prześwit nad bohaterem ---------- */
-const U={uFow:{value:null},uHero:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3(1,.86,1).normalize()},uTime:{value:0}};
+const U={uDziura:{value:0},uKto:{value:Array.from({length:6},()=>new THREE.Vector4(1e3,1e3,1e3,1e3))},uFow:{value:null},uHero:{value:new THREE.Vector3()},uCam:{value:new THREE.Vector3(1,.86,1).normalize()},uTime:{value:0}};
 const patch=(m,see=true,extra)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
   s.vertexShader='varying vec3 vWp;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='varying vec3 vWp;uniform sampler2D uFow;uniform vec3 uHero,uCam;uniform float uTime;\n'+s.fragmentShader
+  s.fragmentShader='varying vec3 vWp;uniform sampler2D uFow;uniform vec3 uHero,uCam;uniform float uTime,uDziura;uniform vec4 uKto[6];\n'+s.fragmentShader
    .replace('#include <clipping_planes_fragment>',see?`#include <clipping_planes_fragment>
-     {vec3 q=vWp-uHero;float al=dot(q,uCam);float pr=length(q-uCam*al);
-      if(al>1.3&&vWp.y>uHero.y+.25){float k=1.-smoothstep(1.5,2.7,pr);vec2 c=mod(floor(gl_FragCoord.xy/2.),2.);float t=(c.x+c.y*2.+.5)/4.;if(k>t)discard;}}`:'#include <clipping_planes_fragment>')
+     if(uDziura>.5&&vWp.y>uHero.y-.86)for(int i=0;i<6;i++){vec4 k=uKto[i];if(vWp.x>k.x&&vWp.z>k.y&&vWp.x<k.z&&vWp.z<k.w)discard;}`:'#include <clipping_planes_fragment>')
    .replace('#include <fog_fragment>',`vec4 fw=texture2D(uFow,vec2((vWp.x+${H}.)/${MAP}.,1.-(vWp.z+${H}.)/${MAP}.));
      float gr=dot(gl_FragColor.rgb,vec3(.3,.59,.11));
      gl_FragColor.rgb=mix(vec3(gr*.88,gr*.93,gr*1.04)*.92+vec3(.02,.025,.045),gl_FragColor.rgb,fw.g);
