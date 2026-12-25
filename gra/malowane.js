@@ -63,6 +63,7 @@ SWIAT.obrazy=(S,mesh,things)=>{const B=S.B,cs=B.cards;if(!cs||!cs.length)return;
     const vis=new THREE.BufferGeometry(),sh=new Float32Array(h);let q=0;for(const[a,z]of J){sh.set(g.attributes.position.array.subarray(a,z),q);q+=z-a}
     for(const[nm,sz]of[['position',3],['normal',3],['uv',2],['color',3]]){const A=g.attributes[nm].array,R=new Float32Array((n-h)/3*sz);let o=0,at=0;for(const[a,z]of[...J,[n,n]]){R.set(A.subarray(at/3*sz,a/3*sz),o);o+=(a-at)/3*sz;at=z}vis.setAttribute(nm,new THREE.BufferAttribute(R,sz))}
     m.geometry=vis;if(k!=='spray'&&k!=='glow'){const G=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(sh,3)),s=new THREE.Mesh(G,shadowMat());s.castShadow=true;hid.add(s)}}
+  SWIAT.rzucaja=hid;
   mesh.add(hid);
   cs.sort((p,q)=>p.C.dot(DIR)-q.C.dot(DIR));const by={};
   for(const c of cs){const s=O.s[c.name],A=O.a[s.a],t=by[s.a]||(by[s.a]={p:[],n:[],u:[],g:[],c:[],f:[]}),fl=c.o.flip?-1:1;let a0,a1,b0,b1;
