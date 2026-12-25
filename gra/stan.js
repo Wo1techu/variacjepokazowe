@@ -28,6 +28,7 @@ Z.wordDue=()=>Z.known().filter(id=>Z.word(id)==='due').sort((a,b)=>Z.g.words[a].
 Z.wordAdd=id=>{if(Z.g.words[id]||!W[id])return false;Z.g.words[id]={b:0,t:Date.now()+WG[0]};Z.touch();Z.g.daily.w=(Z.g.daily.w||0)+1;return true};
 Z.wordRate=(id,ok)=>{const s=Z.g.words[id];if(!s)return;const b=ok?Math.min(s.b+(s.t<=Date.now()?1:0),WG.length-1):0;if(ok&&s.t>Date.now())return;Z.g.words[id]={b,t:Date.now()+WG[b]}};
 Z.sale=()=>Math.min(25,Z.known().length>>2);
+Z.zbroja=()=>ZBROJA.serca(Z.g.gear);
 Z.extraHearts=()=>{const n=Z.known().length;return n>=60?2:n>=15?1:0};
 
 /* ---------- powtórki ---------- */

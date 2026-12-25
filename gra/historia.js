@@ -3,8 +3,18 @@
 // # węzeł   n: opis po polsku   p/a/o/j: włoski | polski (p rozmówca, a Argo, o Oblio, j bohater, l list)
 // * wybór: włoski | polski > węzeł ; zmiany     ? flaga>=n na początku wyboru albo kwestii = warunek
 // w: co napisać | wzór | słowa kluczowe (przecinek = i, ukośnik = albo) > węzeł ; zmiany
+// numer lekcji może być słowem (chiara, diavolo): wtedy scenę zaczyna ta postać; c Chiara, d diabeł
 // {o|a} końcówka męska i żeńska, {N} imię bohatera
-window.HISTORIA={};{const txt=`
+window.HISTORIA={};window.SCENY=(txt,cel)=>{let s=null,w=null;const par=x=>{const[a,...r]=x.split(' ; ');return[a.trim(),r.map(q=>{const m=q.trim().match(/^(\w+)\s*(\+|-|=)\s*(-?\d+)$/);if(!m)throw Error('zmiana: '+q);return[m[1],m[2],+m[3]]})]};
+for(let l of txt.split('\n')){l=l.trim();if(!l)continue;let c=null;const m=l.match(/^\? (\w+)(>=|<=)(-?\d+) (.*)$/);if(m){c=[m[1],m[2],+m[3]];l=m[4]}
+  if(l[0]==='@'){const f=l.slice(1).split('|').map(x=>x.trim());s=cel[f[0]]={id:f[0],town:f[1],n:/^-?\d+$/.test(f[2])?+f[2]:f[2],t:f[3],po:f[4],w:{}}}
+  else if(l[0]==='#')w=s.w[l.slice(2)]={k:[],o:[]};
+  else if(l[0]==='!')s.wpis=l.slice(2);
+  else if(l[0]==='>'){const[a,z]=par(l.slice(2));w.dalej=a;w.z=z}
+  else if(l[0]==='*'){const i=l.lastIndexOf(' > '),[it,pl]=l.slice(2,i).split(' | '),[a,z]=par(l.slice(i+3));w.o.push({it,pl,a,z,c})}
+  else if(l.startsWith('w: ')){const i=l.lastIndexOf(' > '),[ask,model,kl]=l.slice(3,i).split(' | '),[a,z]=par(l.slice(i+3));w.p={ask,model,kl:kl.split(',').map(q=>q.trim().split('/')),a,z}}
+  else{const k=l[0],[it,pl]=l.slice(3).split(' | ');w.k.push(k==='n'?{k,pl:it,c}:{k,it,pl,c})}}};
+SCENY(`
 @ prolog | ortisei | 3 | Prolog. Śnieg | 
 # start
 n: Budzisz się w ciepłej izbie. Za oknem pada śnieg. Nie wiesz, jak się tu znalazł{eś|aś}. W dłoni ściskasz połowę srebrnego medalionu. Przy łóżku siedzi kobieta, a pod drzwiami ktoś cicho skrobie.
@@ -445,6 +455,7 @@ n: Stajesz na scenie i mówisz ich imiona.
 ? elena>=1 n: Elena z Vernazzy. Zostawiła zapaloną latarnię.
 ? fabbri>=1 n: Doktor Fabbri z Rzymu. Z nią ludzie z kolejki. Przyszli opowiadać.
 ? livia>=1 n: Don Ciro z Neapolu. Rozstawia projektor.
+? salva>=1 n: Chiara. Gra walca z weneckiego mostu, a ściana mgły za sceną cofa się o krok.
 a: Auuu! | Auuu! (Jestem. Byłem cały czas.)
 p: Vedi? Benché tu abbia perso la memoria, loro non hanno perso te. | Widzisz? Choć ty straci{łeś|łaś} pamięć, oni nie stracili ciebie.
 w: Powiedz im coś od siebie, na przykład: dziękuję, że przyszliście | Grazie di essere venuti. | grazie/siete/insieme/amici > fine ; vero+1
@@ -500,15 +511,227 @@ n: Siadacie na scenie: ojciec, Argo i wszyscy, którzy przyszli. Najpierw mówis
 > koniec
 # koniec
 j: Ricordami. E io ti ricorderò. | Pamiętaj o mnie. A ja będę pamiętać o tobie.
+? amore>=1 n: Chiara siada obok i kładzie ci na dłoni nową strunę. „Na wypadek, gdybyśmy się kiedyś zgubili”, mówi, i całuje cię w czoło.
+? amica>=1 n: Chiara siada obok i zaczyna nucić nową piosenkę. W refrenie jest twoje imię.
 n: Tak kończy się historia Strażnika Słów. Ale mgła lubi wracać tam, gdzie nikt nie powtarza. Zeszyt masz przy sobie.
 ! Ostatni wybór należał do Ciebie.
-`;let s=null,w=null;const par=x=>{const[a,...r]=x.split(' ; ');return[a.trim(),r.map(q=>{const m=q.trim().match(/^(\w+)\s*(\+|-|=)\s*(-?\d+)$/);if(!m)throw Error('zmiana: '+q);return[m[1],m[2],+m[3]]})]};
-for(let l of txt.split('\n')){l=l.trim();if(!l)continue;let c=null;const m=l.match(/^\? (\w+)(>=|<=)(-?\d+) (.*)$/);if(m){c=[m[1],m[2],+m[3]];l=m[4]}
-  if(l[0]==='@'){const f=l.slice(1).split('|').map(x=>x.trim());s=HISTORIA[f[0]]={id:f[0],town:f[1],n:+f[2],t:f[3],po:f[4],w:{}}}
-  else if(l[0]==='#')w=s.w[l.slice(2)]={k:[],o:[]};
-  else if(l[0]==='!')s.wpis=l.slice(2);
-  else if(l[0]==='>'){const[a,z]=par(l.slice(2));w.dalej=a;w.z=z}
-  else if(l[0]==='*'){const i=l.lastIndexOf(' > '),[it,pl]=l.slice(2,i).split(' | '),[a,z]=par(l.slice(i+3));w.o.push({it,pl,a,z,c})}
-  else if(l.startsWith('w: ')){const i=l.lastIndexOf(' > '),[ask,model,kl]=l.slice(3,i).split(' | '),[a,z]=par(l.slice(i+3));w.p={ask,model,kl:kl.split(',').map(q=>q.trim().split('/')),a,z}}
-  else{const k=l[0],[it,pl]=l.slice(3).split(' | ');w.k.push(k==='n'?{k,pl:it,c}:{k,it,pl,c})}}
-}
+
+@ chiara1 | ortisei | chiara | Chiara 1. Dziewczyna z lutnią | prolog
+# start
+n: Na środku ulicy, w padającym śniegu, stoi kobieta w czerwonej sukni i kłóci się z własną lutnią. Argo siada przed nią, jakby czekał na koncert.
+c: Ecco, si è rotta ancora! Ciao. È tuo questo lupo? Mi guarda come un critico musicale. | No i znowu pękła! Cześć. To twój wilk? Patrzy na mnie jak krytyk muzyczny.
+* Sì, si chiama Argo. È buono. | Tak, nazywa się Argo. Jest dobry. > argo ; argo+1
+* No, io sono suo. | Nie, to ja jestem jego. > ride ; chiara+1
+# ride
+n: Śmieje się głośno, całą sobą, aż dwie osoby na ulicy też się uśmiechają i nie wiedzą dlaczego.
+> argo
+# argo
+c: Piacere, Argo. Io sono Chiara. Canto nelle piazze, di città in città. La gente ride, piange, mi dà una moneta, e io parto di nuovo. | Miło mi, Argo. Jestem Chiara. Śpiewam na placach, od miasta do miasta. Ludzie śmieją się, płaczą, dają mi monetę, a ja znowu ruszam w drogę.
+c: Ma oggi non canto. Ho una corda rotta e le mani fredde. | Ale dziś nie śpiewam. Mam pękniętą strunę i zimne ręce.
+* Prendi i miei guanti. | Weź moje rękawiczki. > guanti ; chiara+1
+* Canta senza musica! | Śpiewaj bez muzyki! > senza ; chiara+1
+* Mi dispiace. Devo andare. | Przykro mi. Muszę iść. > via
+# guanti
+c: Grazie! Sono enormi. Sembro un orso che suona la chitarra. | Dziękuję! Są ogromne. Wyglądam jak niedźwiedź, który gra na gitarze.
+> canto
+# senza
+c: Senza musica? Nessuno me lo chiede mai. Va bene. Ma se la canzone è brutta, è colpa tua. | Bez muzyki? Nikt mnie nigdy o to nie prosi. Dobrze. Ale jeśli piosenka będzie brzydka, to twoja wina.
+> canto
+# via
+c: Aspetta! Una canzone sola. È breve, e il tuo lupo la vuole sentire. | Zaczekaj! Tylko jedna piosenka. Jest krótka, a twój wilk chce jej posłuchać.
+> canto
+# canto
+n: Śpiewa cicho o kimś, kto idzie przez zimę i szuka jednego oświetlonego okna. Mgła na końcu ulicy cofa się o krok. Potem o drugi.
+c: Hai visto? La nebbia ha paura delle canzoni. Non so perché. Mia nonna dice: chi canta, ricorda. | Widzisz? Mgła boi się piosenek. Nie wiem dlaczego. Moja babcia mówi: kto śpiewa, ten pamięta.
+w: Powiedz jej, jak masz na imię | Mi chiamo {N}. | mi chiamo/sono/il mio nome > nome ; chiara+1
+# nome
+c: Che bel nome! Lo metto nella prossima canzone. Domani parto per Venezia. Ci vediamo lì, sul ponte? | Jakie ładne imię! Włożę je do następnej piosenki. Jutro wyjeżdżam do Wenecji. Zobaczymy się tam, na moście?
+* Certo! A presto, Chiara. | Jasne! Do zobaczenia, Chiaro. > fine ; chiara+1
+* Forse. La strada è lunga. | Może. Droga jest długa. > fine
+# fine
+n: Odchodzi, nucąc. Argo długo patrzy za nią, a potem na ciebie. Bardzo znacząco.
+! W Ortisei spotykasz Chiarę, wędrowną śpiewaczkę. Mgła cofa się przed jej piosenką. Umawiacie się w Wenecji.
+
+@ chiara2 | venezia | chiara | Chiara 2. Taniec na moście | chiara1
+# start
+n: Wieczór. Na moście wiszą lampiony, gdzieś nad kanałem grają skrzypce. Chiara siedzi na poręczy i macha do ciebie obiema rękami.
+c: Sei qui! Ho aspettato due ore e ho mangiato tre gelati per la noia. Il quarto lo mangiamo insieme? | Jesteś! Czekałam dwie godziny i z nudów zjadłam trzy lody. Czwartego zjemy razem?
+* Volentieri. Offro io. | Chętnie. Ja stawiam. > gelato ; chiara+1 ; monety-10
+* Tre gelati? Sei incredibile. | Trzy lody? Jesteś niesamowita. > gelato ; chiara+1
+* Prima una canzone. | Najpierw piosenka. > passi
+# gelato
+c: Limone per me, cioccolato per te, e per Argo quello che cade per terra. | Dla mnie cytrynowe, dla ciebie czekoladowe, a dla Argo to, co spadnie na ziemię.
+> passi
+# passi
+n: Chodzicie bez celu, most za mostem. Opowiada o miastach, w których śpiewała, i o psach, które wyły w refrenie. Nagle milknie.
+c: Non girarti. Da tre giorni un uomo vestito di rosso mi segue. Mi ha offerto un sacco d’oro per la mia voce. Non per una canzone: per la voce. | Nie odwracaj się. Od trzech dni chodzi za mną mężczyzna w czerwieni. Zaproponował mi worek złota za mój głos. Nie za piosenkę: za głos.
+* E tu che cosa hai risposto? | A ty co mu powiedziałaś? > risposta
+* Resto con te stasera. | Zostaję dziś z tobą. > resto ; chiara+2
+* Hai paura? | Boisz się? > paura ; chiara+1
+# risposta
+c: Ho risposto cantando. Una canzone molto volgare. Lui non ha riso. | Odpowiedziałam śpiewem. Bardzo nieprzyzwoitą piosenką. Nie roześmiał się.
+> diavolo
+# resto
+c: Grazie. Io faccio sempre la coraggiosa, ma le mie ginocchia dicono la verità. | Dziękuję. Zawsze udaję odważną, ale moje kolana mówią prawdę.
+> diavolo
+# paura
+c: Un po’. Quando ho paura parlo molto. Stasera parlo moltissimo, vero? | Trochę. Kiedy się boję, dużo mówię. Dziś mówię bardzo dużo, prawda?
+> diavolo
+# diavolo
+c: Mia nonna lo conosceva. Diceva che si chiama Malacoda, ed è un diavolo. Le voci che compra, nessuno le sente più. | Moja babcia go znała. Mówiła, że nazywa się Malacoda i jest diabłem. Głosów, które kupuje, nikt już więcej nie słyszy.
+n: Skrzypce nad kanałem zaczynają walca. Chiara prostuje się, jakby ktoś zdjął jej z ramion ciężki płaszcz.
+w: Zaproś ją do tańca | Vuoi ballare con me? | ballare/balli/balliamo > danza ; chiara+1
+# danza
+c: Finalmente! Pensavo di dover chiedere io. | Nareszcie! Myślałam, że to ja będę musiała zapytać.
+n: Tańczycie na pustym moście. Gubicie krok, śmiejecie się, zaczynacie od nowa. Argo kręci się wokół was i jako jedyny trzyma rytm.
+c: Tieni. È la corda rotta del mio liuto. Quando io canto, lei trema. Così sai sempre dove sono. | Weź. To pęknięta struna z mojej lutni. Kiedy śpiewam, ona drży. Dzięki temu zawsze wiesz, gdzie jestem.
+n: Zawiązuje ci ją na nadgarstku. Nie puszcza twojej ręki od razu.
+c: Domani vado a Firenze. Mi prometti che vieni? | Jutro jadę do Florencji. Obiecasz mi, że przyjedziesz?
+* Te lo prometto. | Obiecuję ci. > fine ; chiara+1
+* Se la strada è buona. | Jeśli droga pozwoli. > fine
+# fine
+n: Kiedy znika za rogiem, w powietrzu zostaje zapach cytryny. A pod nim, ledwo wyczuwalny, zapach siarki.
+! Chiarę śledzi Malacoda, diabeł, który kupuje głosy. Na moście tańczyliście walca, a na nadgarstku nosisz strunę z jej lutni.
+
+@ chiara3 | firenze | chiara | Chiara 3. Noc na dachu | chiara2
+# start
+n: Siedzicie na dachu, wysoko nad rzeką. W dole świeci całe miasto. Chiara opiera głowę na twoim ramieniu, a Argo udaje, że śpi.
+c: Ho visto quaranta città e ho dormito in cento letti, ma non ho mai avuto una casa. E tu? Dov’è la tua? | Widziałam czterdzieści miast i spałam w stu łóżkach, ale nigdy nie miałam domu. A ty? Gdzie jest twój?
+* Non me la ricordo. | Nie pamiętam go. > ricordo ; chiara+1
+* Forse è dove sei tu. | Może tam, gdzie ty. > dove ; chiara+2
+* Le case costano molto. | Domy dużo kosztują. > costa
+# ricordo
+c: Allora siamo in due senza casa. Due mezze persone fanno una persona intera, no? | W takim razie jesteśmy we dwoje bez domu. Dwie połówki to jeden cały człowiek, prawda?
+> canzone
+# dove
+n: Nic nie mówi. Ale głowa na twoim ramieniu robi się trochę cięższa, a jej dłoń szuka twojej.
+> canzone
+# costa
+c: Ah, che poeta. Meno male che hai un lupo simpatico. | Ach, co za poezja. Dobrze, że masz sympatycznego wilka.
+> canzone
+# canzone
+c: Ho scritto una canzone per te. L’ho cominciata a Ortisei, nella neve, e l’ho quasi finita qui. Manca solo l’ultima parola. L’ho cercata dappertutto e non l’ho trovata. | Napisałam dla ciebie piosenkę. Zaczęłam ją w Ortisei, w śniegu, i prawie skończyłam tutaj. Brakuje tylko ostatniego słowa. Szukałam go wszędzie i nie znalazłam.
+w: Podpowiedz jej ostatnie słowo: miłość, przyjaźń albo nadzieja | Amore. | amore/amicizia/speranza > parola ; chiara+1
+# parola
+c: Sì. È proprio quella. L’avevo sulle labbra e avevo paura di dirla. | Tak. To właśnie to. Miałam je na ustach i bałam się powiedzieć.
+n: Nachyla się do ciebie. Jesteście tak blisko, że słyszysz jej oddech. I wtedy, jedno po drugim, gasną wszystkie światła Florencji.
+d: Che bella voce. E che bella parola. Ho aspettato tanto, ma adesso la canzone è completa. Adesso è mia. | Jaki piękny głos. I jakie piękne słowo. Długo czekałem, ale teraz piosenka jest gotowa. Teraz jest moja.
+* Lasciala! | Zostaw ją! > no
+* Prendi me, non lei! | Weź mnie, nie ją! > me ; chiara+2
+* Argo, attacca! | Argo, bierz go! > lupo ; argo+1
+# me
+d: Tu? Tu non hai nemmeno un passato. Che cosa dovrei prendere? | Ty? Ty nie masz nawet przeszłości. Co miałbym wziąć?
+> no
+# lupo
+n: Argo skacze diabłu do gardła i przelatuje przez niego jak przez dym. W zębach zostaje mu strzęp czerwonego płaszcza.
+> no
+# no
+c: {N}! La corda! Segui la corda! | {N}! Struna! Idź za struną!
+n: Czerwony płaszcz zamyka się nad nią jak skrzydła. Cisza. Na dachu leży lutnia i jedna za duża rękawiczka. Struna na twoim nadgarstku drży i ciągnie cię w stronę morza.
+* Ti troverò, Chiara. | Znajdę cię, Chiaro. > fine ; chiara+1 ; rapita=1
+* Hai rubato la voce sbagliata, diavolo. | Ukradłeś niewłaściwy głos, diable. > fine ; rapita=1 ; vero+1
+# fine
+n: Miasto powoli zapala światła. Ty już biegniesz.
+! Diabeł Malacoda porwał Chiarę, kiedy znalazła ostatnie słowo piosenki. Struna na nadgarstku ciągnie Cię nad morze, do Vernazzy.
+
+@ chiara4 | vernazza | diavolo | Chiara 4. Umowa z diabłem | chiara3
+# start
+n: Struna prowadzi cię do groty pod latarnią. Tam, gdzie woda powinna być czarna, świeci na czerwono. Na skale siedzi Malacoda i bawi się białym piórem z beretu Chiary.
+d: Benvenut{o|a}. Ti aspettavo. Mentre tu correvi, io ascoltavo. Lo sai che canta anche quando piange? | Witaj. Czekałem na ciebie. Kiedy ty biegł{eś|aś}, ja słuchałem. Wiesz, że ona śpiewa nawet wtedy, kiedy płacze?
+* Dov’è Chiara? | Gdzie jest Chiara? > dove
+* Ridammi quella piuma. | Oddaj mi to pióro. > piuma ; chiara+1
+# piuma
+d: La piuma? Tieni, è un regalo. Vedi, io non sono cattivo: sono un collezionista. | Pióro? Weź, to prezent. Widzisz, ja nie jestem zły: jestem kolekcjonerem.
+> dove
+# dove
+d: È a casa mia, al lago d’Averno. Ha una stanza bellissima, senza finestre. Canta ogni sera, ma si ferma sempre alla stessa parola. | Jest u mnie, nad jeziorem Awerno. Ma przepiękny pokój, bez okien. Śpiewa co wieczór, ale zawsze zatrzymuje się na tym samym słowie.
+d: Facciamo un patto. Una volta gli uomini mi davano l’anima; oggi mi accontento di poco. Dammi il lupo, e lei torna da te. | Zawrzyjmy umowę. Kiedyś ludzie dawali mi duszę; dziś zadowalam się byle czym. Daj mi wilka, a ona do ciebie wróci.
+* Mai. Argo è la mia famiglia. | Nigdy. Argo to moja rodzina. > mai ; argo+2
+* Prendi le mie monete. | Weź moje monety. > monete
+* Devo pensarci. | Muszę się zastanowić. > pensa ; argo-1
+# monete
+d: Monete? Le monete le compro a sacchi. Io voglio solo quello che si ama. | Monety? Monety kupuję workami. Ja chcę tylko tego, co się kocha.
+> mai
+# pensa
+a: Auuu… | Auuu… (Zrobię to dla ciebie, jeśli poprosisz. I to jest najgorsze.)
+n: Kładziesz dłoń na jego karku. Chiara nigdy by ci tego nie wybaczyła. Ty sobie też nie.
+> mai
+# mai
+d: Peccato. Allora vieni a prenderla a Napoli, se hai coraggio. Ma ti avverto: chi scende all’Averno, di solito dimentica perché è sceso. | Szkoda. Więc przyjdź po nią do Neapolu, jeśli masz odwagę. Ale uprzedzam: kto schodzi do Awernu, zwykle zapomina, po co zszedł.
+n: Znika. Na mokrej skale zostaje karteczka, zapisana w pośpiechu znajomym pismem.
+c: Se leggi questo, sei più vicin{o|a} di quanto lui creda. Il diavolo ha paura della nostra parola, perché non riesce a dirla. Ti aspetto. Porta un gelato. | Jeśli to czytasz, jesteś bliżej, niż on myśli. Diabeł boi się naszego słowa, bo nie umie go wymówić. Czekam na ciebie. Przynieś lody.
+w: Odpisz jej jednym zdaniem: idę po ciebie | Vengo a prenderti. | vengo/arrivo/verrò/aspettami > fine ; chiara+1
+# fine
+n: Argo niesie kartkę w zębach na brzeg i puszcza ją na wodę. Papier płynie na południe. Pod prąd.
+! Odrzucasz umowę z Malacodą. Chiara jest nad jeziorem Awerno pod Neapolem, a diabeł boi się słowa, którego nie umie wymówić.
+
+@ chiara5 | napoli | diavolo | Chiara 5. Brama Awernu | chiara4
+# start
+n: Jezioro Awerno jest czarne i gładkie jak szkło. Starożytni wierzyli, że tędy schodzi się pod ziemię. Struna na twoim nadgarstku brzmi sama, coraz głośniej.
+n: Po drugiej stronie, w klatce z czerwonej mgły, siedzi Chiara. Otwiera usta, ale nie słychać nic. Za to widzi ciebie. I uśmiecha się.
+d: Quando ero giovane, cantavo anch’io. Poi ho perso la voce, e da allora prendo quelle degli altri. Ma nessuna mi sta bene. Sono tutte troppo vive. | Kiedy byłem młody, też śpiewałem. Potem straciłem głos i od tamtej pory zabieram cudze. Ale żaden na mnie nie pasuje. Wszystkie są zbyt żywe.
+* Allora lasciala andare. | Więc pozwól jej odejść. > lascia ; cuore+1
+* C’è una parola che non sai dire. | Jest jedno słowo, którego nie umiesz wymówić. > parola ; chiara+1
+* Basta storie. Combatti! | Dość opowieści. Walcz! > lotta
+# lascia
+d: E restare solo con il silenzio? No. Tu non sai che cos’è il silenzio, dopo mille anni. | I zostać sam z ciszą? Nie. Nie wiesz, czym jest cisza po tysiącu lat.
+> lotta
+# parola
+d: Io conosco tutte le parole! Conosco a… am… Zitt{o|a}! | Znam wszystkie słowa! Znam mi… mił… Cicho bądź!
+> lotta
+# lotta
+n: Chiara uderza dłonią w pręty: raz, dwa, trzy. Raz, dwa, trzy. To rytm waszego walca. Czerwona mgła zaczyna drżeć.
+d: Basta! Vieni a prenderla, se ci riesci! | Dość! Chodź po nią, jeśli potrafisz!
+! Stoisz nad jeziorem Awerno, naprzeciw Malacody. Chiara wybija rytm walca z mostu w Wenecji.
+
+@ chiara6 | napoli | wolna | Chiara 6. Znowu słychać | chiara5
+# start
+n: Czerwony płaszcz zwija się jak spalony papier. Klatka opada, a z pękniętej mgły ulatują setki głosów. Każdy leci do swojego właściciela.
+d: Li sento andare via, uno per uno. Che strano… il silenzio adesso è quasi dolce. | Słyszę, jak odlatują, jeden po drugim. Dziwne… cisza jest teraz prawie słodka.
+n: Ostatni głos wraca do Chiary. Najpierw jako szept.
+c: {N}… Avevi promesso, e sei venut{o|a}. Hai portato il gelato? | {N}… Obiecał{eś|aś} i przyszed{łeś|łaś}. Masz lody?
+* Si è sciolto per strada. | Rozpuściły się po drodze. > ride ; chiara+1
+* Chiara! Stai bene? | Chiaro! Nic ci nie jest? > bene ; chiara+1
+# ride
+n: Śmieje się i płacze jednocześnie, aż Argo nie wie, które z was ma lizać po twarzy.
+> abbraccio
+# bene
+c: Adesso sì. Cantavo ogni sera per non dimenticarti. Lui rubava la voce, ma la canzone restava qui, vedi? Nel petto. | Teraz tak. Śpiewałam co wieczór, żeby cię nie zapomnieć. On kradł głos, ale piosenka zostawała tutaj, widzisz? W piersi.
+> abbraccio
+# abbraccio
+n: Obejmuje cię tak mocno, że pęka struna na nadgarstku. Nikt jej już nie potrzebuje.
+c: Vengo con voi. Se tuo padre ha rubato le parole, io le riporto indietro, una canzone alla volta. | Idę z wami. Jeśli twój ojciec ukradł słowa, przyniosę je z powrotem, piosenka po piosence.
+> fine ; salva=1 ; rapita=0
+# fine
+n: Wracacie do Neapolu pieszo, we troje. Chiara śpiewa całą drogę, bardzo fałszując. Nigdy nie słyszał{eś|aś} nic piękniejszego.
+! Malacoda pokonany, skradzione głosy wolne. Chiara idzie dalej razem z Tobą i Argo.
+
+@ chiara7 | alberobello | chiara | Chiara 7. Ostatnie słowo | chiara6
+# start
+n: Wieczór między białymi domkami. Pachnie rozmarynem. Chiara stroi lutnię, a w szparach murów świecą robaczki świętojańskie.
+c: La canzone è finita. L’ho cantata davanti a un diavolo, quindi non ho più paura di niente. O quasi. | Piosenka jest skończona. Śpiewałam ją przed diabłem, więc niczego się już nie boję. Prawie niczego.
+c: Dimmi una cosa. Quando la nebbia sarà sparita e tu ricorderai tutto, che cosa farai? Ci sarà ancora posto per una cantante con le mani fredde? | Powiedz mi jedno. Kiedy mgła zniknie i będziesz wszystko pamiętać, co zrobisz? Czy znajdzie się jeszcze miejsce dla śpiewaczki o zimnych rękach?
+? chiara>=8 * Vorrei restare con te. Ti amo, Chiara. | Chciał{bym|abym} zostać z tobą. Kocham cię, Chiaro. > amo ; amore=1
+? chiara<=7 * Vorrei restare con te. Ti amo, Chiara. | Chciał{bym|abym} zostać z tobą. Kocham cię, Chiaro. > tempo ; amica=1
+* Sarai sempre la mia migliore amica. | Zawsze będziesz moją najlepszą przyjaciółką. > amica ; amica=1
+* Non lo so ancora. Ho paura di dimenticarti. | Jeszcze nie wiem. Boję się, że cię zapomnę. > paura ; chiara+1 ; amica=1
+# amo
+c: Ti amo anch’io. Dal primo giorno, da quei guanti enormi e da quel lupo che mi guardava male. Se un giorno mi dimenticherai, mi presenterò di nuovo. Sono brava, a presentarmi. | Ja też cię kocham. Od pierwszego dnia, od tych ogromnych rękawiczek i od wilka, który patrzył na mnie krzywo. Jeśli kiedyś mnie zapomnisz, przedstawię się jeszcze raz. Dobrze mi to wychodzi.
+n: Tym razem żadne światło nie gaśnie. Całujecie się, a Argo taktownie odwraca głowę i patrzy na księżyc.
+> scrivi
+# tempo
+c: Che belle parole… Ti voglio bene, davvero. Ma ho appena ritrovato la mia voce, e devo capire che cosa vuole dire. Cammina con me, e vedremo. | Jakie piękne słowa… Naprawdę cię lubię. Ale dopiero odzyskałam głos i muszę zrozumieć, co chce powiedzieć. Idź ze mną, a zobaczymy.
+> scrivi
+# amica
+c: Amica… È una parola grande, sai? Gli amori passano sotto la finestra; gli amici hanno la chiave di casa. | Przyjaciółka… To wielkie słowo, wiesz? Miłości przechodzą pod oknem; przyjaciele mają klucz do domu.
+> scrivi
+# paura
+c: Allora ti canterò tutto da capo, ogni mattina, finché non lo saprai a memoria. | Więc będę ci śpiewać wszystko od początku, każdego ranka, aż nauczysz się na pamięć.
+> scrivi
+# scrivi
+w: Zaproś ją w dalszą drogę: pojedziemy razem do Taorminy | Partiremo insieme per Taormina. | insieme/partiremo/andremo/vieni con me > fine
+# fine
+c: Insieme. Ecco un’altra bella parola per una canzone. | Razem. Oto kolejne piękne słowo do piosenki.
+n: Uderza w struny. Mgła nad gajami oliwnymi cofa się aż po horyzont.
+! W Alberobello powiedzieliście sobie z Chiarą, kim dla siebie jesteście. Do Taorminy idziecie razem.
+`,HISTORIA);

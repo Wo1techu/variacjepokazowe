@@ -175,3 +175,8 @@ em{font-style:normal;color:#ffe09a}.good b{color:var(--green)}.bad b,#ie{color:v
 #mus[aria-pressed=false]{opacity:.55}#mus[aria-pressed=false]:after{content:"";position:absolute;width:26px;height:2.5px;background:#e06a55;transform:rotate(-45deg)}#mus{position:relative}
 .sw.suw{flex-wrap:wrap}.suw input{flex:1;min-width:120px;accent-color:#c9923a}.szyk{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.szyk .zle{background:#7a2320;color:#fff}.szyk button:disabled{opacity:.3}
 .tag.kartka i{display:none}
+
+/* Chiara, diabeł, przechodnie i zbroja */
+.tag.cuore i:before{content:"♥\FE0E"}.tag.cuore i{color:#ff9ac0}.tag.cuore span{opacity:1}
+.tag.idzie i{display:none}.tag.idzie span{opacity:.9;font-size:14px;font-weight:600}.tag.idzie.nowy i{display:block;background:#f5e8c8;border:2px solid #6b4a14;border-radius:8px;color:#6b4a14;width:28px;height:22px;font-size:20px;line-height:8px;margin-bottom:3px}.tag.idzie.nowy i:before{content:"…"}
+#cuo{display:block;width:100%;min-height:44px;text-align:left;background:none;border:0;border-top:1px solid #6f573688;padding:6px 0;font-size:16px;line-height:1.25}#cuo b{display:block;color:#ffb0cc;font-size:14px}#cuo[hidden]{display:none}#cuo:hover{color:#fff}

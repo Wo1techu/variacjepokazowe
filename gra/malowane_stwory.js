@@ -4,7 +4,7 @@ const O=window.STWORY||{},TX={},tex=n=>TX[n]||(TX[n]=(()=>{const t=new THREE.Tex
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // H: wysokość w spokoju; co: ile sekund trwa klatka spokojna i ruch; lot: unosi się nad ziemią
 const OP={topo:{H:1.35,co:[1.6,.5]},ragno:{H:1.75,co:[1.1,.35]},pipistrello:{H:1.9,co:[.16,.16],lot:1.15},serpente:{H:1.9,co:[1.2,.8]},lupo:{H:2.15,co:[1.8,.9]},scheletro:{H:2.75,co:[1.5,.8]},fantasma:{H:2.75,co:[1.1,1.1],lot:.35},orso:{H:3.35,co:[1.7,1.1]},drago:{H:4.7,co:[1.9,1.2]},
-  ortisei:{H:4.5,co:[1.8,1.1],b:1},venezia:{H:3.9,co:[1.9,1.1],b:1},firenze:{H:4.2,co:[1.4,.9],b:1,lot:.12},vernazza:{H:4.2,co:[1.5,1.2],b:1},roma:{H:4.5,co:[1.8,1],b:1},napoli:{H:3.9,co:[1.7,.9],b:1},alberobello:{H:4.4,co:[1.6,1],b:1},taormina:{H:5,co:[1.4,1.2],b:1,lot:.15}};
+  ortisei:{H:4.5,co:[1.8,1.1],b:1},venezia:{H:3.9,co:[1.9,1.1],b:1},firenze:{H:4.2,co:[1.4,.9],b:1,lot:.12},vernazza:{H:4.2,co:[1.5,1.2],b:1},roma:{H:4.5,co:[1.8,1],b:1},napoli:{H:3.9,co:[1.7,.9],b:1},alberobello:{H:4.4,co:[1.6,1],b:1},diavolo:{H:4.4,co:[1.4,1.2],b:1,lot:.15},taormina:{H:5,co:[1.4,1.2],b:1,lot:.15}};
 const zrob=(id,mats,skala)=>{const o=O[id],p=OP[id],root=new THREE.Group(),h=new THREE.Group(),K=o.k;
   const g=new THREE.PlaneGeometry(1,1).translate(0,.5,0),n=g.attributes.normal,uv=g.attributes.uv,U0=[...uv.array];for(let i=0;i<4;i++)n.setXYZ(i,0,.55,.83);
   const m=new THREE.MeshLambertMaterial({map:tex(id),emissive:0xffffff,emissiveIntensity:.34,emissiveMap:tex(id),transparent:true,alphaTest:.25,side:THREE.DoubleSide});m.onBeforeCompile=mats.plain.onBeforeCompile;m.customProgramCacheKey=mats.plain.customProgramCacheKey;

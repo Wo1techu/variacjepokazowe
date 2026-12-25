@@ -108,6 +108,6 @@ const tell=o=>{const m=!o.sex,h=HC[o.hc],b=HC[o.bc],a=COL[o.top],c=COL[o.bot],it
   return{it:`Sono ${m?'un uomo':'una donna'}${o.hs===5?(m?' calvo':' calva'):''}. Ho ${j(it,' e ')}. Porto una camicia ${a[2]} e ${m?'i pantaloni '+c[3]:'una gonna '+c[2]}.`,
     pl:`Jestem ${o.hs===5?(m?'łysym ':'łysą '):''}${m?'mężczyzną':'kobietą'}. Mam ${j(pl,' i ')}. Noszę ${a[5]}ą koszulę i ${m?plE(c[5])+' spodnie':c[5]+'ą spódnicę'}.`}};
 const heroLook=(st,o=lookOf(st))=>{const g=st.gear||{},h={sex:LIST.sex[o.sex][0],hair:HC[o.hc][0],style:HS[o.hs][0],beard:BS[o.bs][0],beardc:HC[o.bc][0],skin:SK[o.sk][0],top:COL[o.top][0],bottom:COL[o.bot][0],extra:'-'};
-  if(g.kapelusz&&!g.okulary)h.hat='kapelusz';if(g.okulary)h.helm=true;if(g.szalik)h.scarf='#c3142d';if(g.plecak)h.bag='#8a5a34';if(g.peleryna)h.cape='#7a1626';h.miecz=st.sword||'vecchia';if(g.tarcza)h.shield=true;return h};
+  if(g.kapelusz&&!g.okulary)h.hat='kapelusz';if(g.okulary)h.helm=true;if(g.szalik)h.scarf='#c3142d';if(g.plecak)h.bag='#8a5a34';if(g.peleryna)h.cape='#7a1626';h.miecz=st.sword||'vecchia';if(g.tarcza)h.shield=true;if(g.corazza||g.cuoio){h.zbroja=g.corazza?'corazza':'cuoio';if(h.sex==='f'){h.top=g.corazza?'#a9b5c1':'#6a4025';h.sleeve=1}}return h};
 window.POSTACIE={person,foe,heroLook,lookOf,tell,LIST,shade};
 }

@@ -26,6 +26,8 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/wnetrza.js` | Izby za drzwiami domów: sześć rodzajów wnętrz |
 | `gra/malowane_stwory.js`, `gra/stwory_obrazy.js` | Malowane stwory i przeciwnicy z miast, po cztery klatki |
 | `gra/historia.js` | Historia bohatera: 14 scen z wyborami; zapis scen opisany na początku pliku |
+| `gra/spotkania.js` | Szesnaście rozmów z przechodniami (po dwie osoby w mieście) |
+| `gra/zbroja.js`, `gra/cuore_obrazy.js` | Zbroja, hełm i tarcza; obrazy Chiary i Malacody |
 | `gra/przygoda.js`, `gra/rozmowy.js` | Odtwarzanie scen, rozmowy (wybór lub własne pisanie), kowal, misje, Księga przygód |
 | `gra/zagadki.js`, `gra/bron.js` | 62 zagadki po włosku; miecze i łupy z cenami |
 | `gra/kartki.js`, `gra/muzyka.js`, `gra/muzyka/*.mp3` | 40 zdań na spadających kartkach i 38 kwestii przechodniów; cicha muzyka w tle (miasta, lochy), która przycicha, gdy ktoś mówi |
