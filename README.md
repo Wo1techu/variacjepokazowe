@@ -2,7 +2,7 @@
 
 Kurs włoskiego w formie gry RPG: https://wo1techu.github.io/variacjepokazowe/
 
-Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 6 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 194 słówek. Portal prowadzi też do zamku z ogrodem i do lochów, gdzie stwory pokonuje się znajomością słówek. Do domów można wejść: w izbach czekają gospodarze i nowe rzeczy. W walce zmieniają się zadania (słowo, luka w zdaniu, szyk, słuch, rodzajnik, pary), a zegar premiuje szybkie odpowiedzi. Cały plan nauki jest w [PLAN.md](PLAN.md).
+Osiem włoskich miast w rzucie izometrycznym, 40 lekcji jako spotkania z ludźmi, 8 pojedynków powtórkowych, fiszki z powtórkami w odstępach, 10 gier i 4 poziomy trudności. Świat jest średniowieczny, a rzeczy w nim można klikać: podświetlają się, podają włoską nazwę i trafiają do dziennika 194 słówek. Portal prowadzi też do zamku z ogrodem i do lochów, gdzie stwory pokonuje się znajomością słówek. Do domów można wejść: w izbach czekają gospodarze i nowe rzeczy. W walce zmieniają się zadania (słowo, luka w zdaniu, szyk, słuch, rodzajnik, pary), a zegar premiuje szybkie odpowiedzi. Cały plan nauki jest w [PLAN.md](PLAN.md).
 
 Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://localhost:8000.
 
@@ -29,6 +29,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/spotkania.js` | Szesnaście rozmów z przechodniami (po dwie osoby w mieście) |
 | `gra/atrakcje.js` | Po co jest każde miasto: mistrz z zajęciem i podarunkiem, ciekawostki, paszport z pieczęciami, powody wejścia do domów |
 | `gra/karty.js` | Scopa w karczmie: karty, przeciwnicy, rozmowy przy stole |
+| `gra/kuznia.js` | Cztery zabawy językowe: kuźnia czasowników, łańcuch słów, krosno zgody, most przyimków. Listy pytań, powtórki w odstępach, te same pytania w walce |
 | `gra/zbroja.js`, `gra/cuore_obrazy.js` | Zbroja, hełm i tarcza; obrazy Chiary i Malacody |
 | `gra/przygoda.js`, `gra/rozmowy.js` | Odtwarzanie scen, rozmowy (wybór lub własne pisanie), kowal, misje, Księga przygód |
 | `gra/zagadki.js`, `gra/bron.js` | 62 zagadki po włosku; miecze i łupy z cenami |
