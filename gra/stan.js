@@ -27,8 +27,9 @@ Z.word=id=>{const s=Z.g.words[id];return!s?'new':s.t<=Date.now()?'due':'ok'};
 Z.wordDue=()=>Z.known().filter(id=>Z.word(id)==='due').sort((a,b)=>Z.g.words[a].b-Z.g.words[b].b||Z.g.words[a].t-Z.g.words[b].t);
 Z.wordAdd=id=>{if(Z.g.words[id]||!W[id])return false;Z.g.words[id]={b:0,t:Date.now()+WG[0]};Z.touch();Z.g.daily.w=(Z.g.daily.w||0)+1;return true};
 Z.wordRate=(id,ok)=>{const s=Z.g.words[id];if(!s)return;const b=ok?Math.min(s.b+(s.t<=Date.now()?1:0),WG.length-1):0;if(ok&&s.t>Date.now())return;Z.g.words[id]={b,t:Date.now()+WG[b]}};
-Z.sale=()=>Math.min(25,Z.known().length>>2);
-Z.zbroja=()=>ZBROJA.serca(Z.g.gear);
+Z.dar=()=>0;// podmienia atrakcje.js
+Z.sale=()=>Math.min(25,Z.known().length>>2)+5*Z.dar('ceny');
+Z.zbroja=()=>ZBROJA.serca(Z.g.gear)+Z.dar('serce')+(Z.g.story?.f?.syty?1:0);
 Z.extraHearts=()=>{const n=Z.known().length;return n>=60?2:n>=15?1:0};
 
 /* ---------- powtórki ---------- */
@@ -50,7 +51,7 @@ Z.LEVELS=[
  {id:3,it:'Maestro',pl:'Mistrzowski',about:'Całe zdania z pamięci i ze słuchu. 2 serca i 30 sekund na cios.',hearts:2,mul:2,time:30}];
 Z.L=()=>Z.LEVELS[Z.g.level]||Z.LEVELS[1];
 Z.touch=()=>{const s=Z.g.streak,t=day();if(s.d!==t){s.n=s.d===t-1?s.n+1:1;s.d=t;s.best=Math.max(s.best,s.n)}if(Z.g.daily.d!==t)Z.g.daily={d:t}};
-Z.gain=(xp,coins=0)=>{const a=Z.level().l;Z.g.xp+=Math.round(xp*Z.L().mul);Z.g.coins+=coins;Z.touch();return Z.level().l>a};
+Z.gain=(xp,coins=0)=>{const a=Z.level().l;Z.g.xp+=Math.round(xp*Z.L().mul*(1+.1*Z.dar('xp')));Z.g.coins+=coins;Z.touch();return Z.level().l>a};
 Z.quests=()=>{const d=Z.g.daily.d===day()?Z.g.daily:{};return[{k:'rev',t:'Odśwież pamięć: powtórki',done:!!d.rev||!Z.due().length},{k:'les',t:'Spotkaj kogoś nowego: 1 lekcja',done:!!d.les},{k:'game',t:'Zbierz 5 słówek w świecie albo zagraj w grę',done:!!d.game||(d.w||0)>=5}]};
 Z.mark=k=>{Z.touch();if(k)Z.g.daily[k]=1;const q=Z.quests();if(q.every(x=>x.done)&&!Z.g.daily.box){Z.g.daily.box=1;Z.g.coins+=40;Z.g.xp+=40;return true}return false};
 Z.open=id=>{const i=TRESC.towns.findIndex(t=>t.id===id);return i===0||!!Z.g.boss[TRESC.towns[i-1].id]};

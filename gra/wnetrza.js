@@ -4,11 +4,11 @@ const {P,F,X,T,OAK,OAK2,PALE,flame,banner,torch,windowAt,rng}=SWIAT,{put,FLOOR,g
 const pick=(R,a)=>a[R()*a.length|0],has=a=>a.filter(k=>F[k]);
 const A=[-6,-5,3,4.5],B=[4,-5,9.5,1.5],DZ=[-2.9,-.5],WY=[-2.4,-.2];
 const RODZAJE={
-  osteria:{name:'L’osteria',pl:'Gospoda',intro:'Stoły, dzban wina i ciepły piec. Klikaj, co widzisz.',who:['La locandiera','karczmarka','karczmarka']},
-  casa:{name:'La casa',pl:'Dom mieszkalny',intro:'Kuchnia i sypialnia: słowa, których używa się co dzień.',who:['La contadina','gospodyni','mieszcz']},
-  forno:{name:'Il forno',pl:'Piekarnia',intro:'Pachnie chlebem. Sprawdź, co leży na stołach.',who:['Il fornaio','piekarz','piekarz']},
+  osteria:{name:'L’osteria',pl:'Gospoda',intro:'Przy stole grają w scopę. Dosiądź się albo porozmawiaj.',who:['La locandiera','karczmarka','karczmarka']},
+  casa:{name:'La casa',pl:'Dom mieszkalny',intro:'Odpocznij przy piecu i powtórz słówka.',who:['La contadina','gospodyni','mieszcz']},
+  forno:{name:'Il forno',pl:'Piekarnia',intro:'Pachnie chlebem. Ciepły bochenek doda Ci serca przed walką.',who:['Il fornaio','piekarz','piekarz']},
   bottega:{name:'La bottega',pl:'Warsztat',intro:'Kowadło, piły i gwoździe: słowa rzemieślnika.',who:['Il fabbro','kowal','kowal']},
-  biblioteca:{name:'La biblioteca',pl:'Izba z książkami',intro:'Cicho tu. Książki, obrazy i stary zegar.',who:['Il mercante','kupiec','kupiec']},
+  biblioteca:{name:'La biblioteca',pl:'Izba z książkami',intro:'Leży tu księga miasta z jego ciekawostkami.',who:['Il mercante','kupiec','kupiec']},
   cantina:{name:'La cantina',pl:'Piwnica',intro:'Beczki, skrzynie i coś, co szeleści w kącie.'}};
 const KOLEJ=['osteria','casa','forno','bottega','casa','cantina','biblioteca','casa'];
 const izby={
@@ -36,13 +36,13 @@ const izby={
     for(const x of[-5,-3.6,-2.2])put(S,x,-4.4,0,1.1,1,X.keg);put(S,-.4,-4.4,0,1,1,X.barrel);put(S,.8,-4.3,0,1,1,X.barrel);put(S,-5.3,-2.4,PI/2,.9,.8,X.crate);put(S,-5.3,-1.2,PI/2,.9,.8,X.crate);X.sack(S.g(-5.2,.6),2);S.solid(-5.2,.6,.5);put(S,-3,1.4,0,2.2,.95,g=>X.board(g,2.2,has(['formaggio','prosciutto','bottiglia','candela'])));X.web(S.g(-5.9,3.2,PI/2).sub(0,1.7,.1));put(S,1.9,2.8,0,1.4,.9,X.chest);X.lantern(S.g(-5.3,3.8));S.solid(-5.3,3.8,.3);torch(S.B.at(-1.3,0,-4.98),0,1.6,.02);torch(S.B.at(1.9,0,-4.98),0,1.6,.02);
     put(S,5,-4.3,0,1,1,X.barrel);X.sack(S.g(6.4,-4.2),2);S.solid(6.4,-4.2,.5);put(S,8.8,-4.2,0,1,1,X.barrel);X.ladder(S.g(9,-2,-PI/2),2.2);X.basket(S.g(5,.7),'patata');S.solid(5,.7,.4);X.basket(S.g(6.2,.8),'mela');S.solid(6.2,.8,.4);X.mushrooms(S.g(8.7,.7));torch(S.B.at(7.6,0,-4.98),0,1.6,.02)}};
 MIASTA.M.dom={
-  bg:'#0d0a0c',place:1,paint:1,night:1,sun:['#ffe2b8',.75,[-.25,1,.5]],hemi:['#ffe6c4','#5a4634',.62],hero:['#ffcf8a',1.1,13],exp:1.3,detail:'dirt',pave:'slab',road:[116,112,98],lit:1,roads:[],plazas:[],bridges:[],npc:[],finds:[],beasts:[],ludzie:[],bezPortalu:1,
+  bg:'#0d0a0c',place:1,paint:1,night:1,sun:['#ffe2b8',.75,[-.25,1,.5]],hemi:['#ffe6c4','#5a4634',.62],hero:['#ffcf8a',1.1,13],exp:1.3,detail:'dirt',pave:'slab',road:[116,112,98],lit:1,roads:[],plazas:[],bridges:[],npc:[],finds:[],beasts:[],cele:[],ludzie:[],bezPortalu:1,
   rooms:[A,B,[3,DZ[0],4,DZ[1]],[WY[0],4.5,WY[1],6.4]],spawn:[-1.3,3.2],wyjscie:[-1.3,5.4],
   wolne(x,z){return MIASTA.wolne(this,x,z,.3,.3)},
   h(x,z){const d=gap(this,x,z);return d<.05?0:-Math.min(5,(d-.05)*9)},
   tint:()=>[13,10,11],
   // d = {t miasto, i numer domu, k rodzaj, x, z powrót przed drzwi}
-  ustaw(d){const r=RODZAJE[d?.k]?d.k:'casa',w=RODZAJE[r];this.k=r;this.nr=d?.i||0;this.skad=d?.t||'';this.ludzie=w.who?[{it:w.who[0],pl:w.who[1],obraz:w.who[2],i:'_'+this.skad+this.nr,p:r==='osteria'?[-.2,.4]:r==='forno'?[-2,-.6]:r==='bottega'?[-1.2,-1.9]:r==='biblioteca'?[-3.9,-1.9]:[-.6,-2.6]}]:[];this.beasts=r==='cantina'?[[this.nr%2?'ragno':'topo',7.2,-1.6]]:[];this.bi='_'+this.skad+this.nr},
+  ustaw(d){const r=RODZAJE[d?.k]?d.k:'casa',w=RODZAJE[r];this.k=r;this.nr=d?.i||0;this.skad=d?.t||'';this.ludzie=w.who?[{it:w.who[0],pl:w.who[1],obraz:w.who[2],i:'_'+this.skad+this.nr,p:r==='osteria'?[-3.9,-1.7]:r==='forno'?[-2,-.6]:r==='bottega'?[-1.2,-1.9]:r==='biblioteca'?[-3.9,-1.9]:[-.6,-2.6]}]:[];this.cele=r==='osteria'?[{gracz:'carmela',name:'Zia Carmela',p:[.4,.3]},{gracz:'sandro',name:'Sandro',p:[2,.2]},{gracz:'gigi',name:'Gigi',p:[1.2,3.4]}]:r==='forno'?[{cel:'chleb',name:'Il pane caldo',p:[-3.2,1.7]}]:r==='biblioteca'?[{cel:'ksiega',name:'Il libro della città',p:[-1.4,.6]}]:r==='casa'?[{cel:'piec',name:'Il fuoco',p:[-4.4,-3.2]}]:[];this.beasts=r==='cantina'?[[this.nr%2?'ragno':'topo',7.2,-1.6]]:[];this.bi='_'+this.skad+this.nr},
   build(S){const R=rng(this.nr*77+this.skad.length*13+(this.skad.charCodeAt(0)||1)+5),stone=this.k==='cantina',W='#9c958a',tynk=stone?0:pick(R,['#e6d6b4','#dcc7a0','#d9cdb8','#cfd2bc','#e0c0a0']),k=pick(R,[['#8c2f39','#d9b25a','#2f3f6a'],['#2f4a6a','#e0c98a','#7a2a3a'],['#3f5f3a','#d9b25a','#8c4a2f'],['#5a2d6a','#e0c98a','#2f5a5a']]);
     const pd=stone||this.k==='bottega';FLOOR(S,A,pd?'#8f887c':pick(R,['#a8794c','#98694a','#8f6a48']),pd);FLOOR(S,B,pd||this.k!=='casa'&&this.k!=='biblioteca'?'#8a8276':'#8f6248',pd||this.k!=='casa'&&this.k!=='biblioteca');FLOOR(S,[3,DZ[0],4,DZ[1]],'#7a5236');FLOOR(S,[WY[0],4.5,WY[1],6.4],'#a39a8c',1);
     const mur=(v,c,a,b,h,doors=[])=>{const q=[a,...doors.flat(),b];for(let i=0;i<q.length;i+=2){const l=q[i+1]-q[i];if(l<=0)continue;const m=(q[i]+q[i+1])/2,g=S.B.at(v?c:m,0,v?m:c,v?PI/2:0);g.tag('muro',g=>{g.box('rubble',W,0,-1.2,0,l,h+1.2,1);

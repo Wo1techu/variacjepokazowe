@@ -27,6 +27,8 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/malowane_stwory.js`, `gra/stwory_obrazy.js` | Malowane stwory i przeciwnicy z miast, po cztery klatki |
 | `gra/historia.js` | Historia bohatera: 14 scen z wyborami; zapis scen opisany na początku pliku |
 | `gra/spotkania.js` | Szesnaście rozmów z przechodniami (po dwie osoby w mieście) |
+| `gra/atrakcje.js` | Po co jest każde miasto: mistrz z zajęciem i podarunkiem, ciekawostki, paszport z pieczęciami, powody wejścia do domów |
+| `gra/karty.js` | Scopa w karczmie: karty, przeciwnicy, rozmowy przy stole |
 | `gra/zbroja.js`, `gra/cuore_obrazy.js` | Zbroja, hełm i tarcza; obrazy Chiary i Malacody |
 | `gra/przygoda.js`, `gra/rozmowy.js` | Odtwarzanie scen, rozmowy (wybór lub własne pisanie), kowal, misje, Księga przygód |
 | `gra/zagadki.js`, `gra/bron.js` | 62 zagadki po włosku; miecze i łupy z cenami |
