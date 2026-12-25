@@ -169,3 +169,9 @@ em{font-style:normal;color:#ffe09a}.good b{color:var(--green)}.bad b,#ie{color:v
 @media(max-width:760px){#ksi span{display:none}.opow aside{display:flex;align-items:center;gap:12px}.opow aside .face{width:84px;flex:none}.opow .who{margin:0}.opow .meet{gap:8px}.hist .log{max-height:38dvh}.opow .bub p{font-size:18px}.opow .opt{font-size:17px;padding:8px 10px}}
 .gada .log{max-height:min(30dvh,300px);min-height:110px}@media(max-width:760px){.gada .log{max-height:25dvh}.gada .opt.dw{min-height:44px;padding:5px 10px}.gada .opt.dw small{font-size:14px}.opow aside .face{width:64px}}
 .gada .wtype{margin:10px 0 12px}
+.spk.gra{color:#fff;background:#8a2a22;animation:gra 1s ease-in-out infinite}@keyframes gra{50%{box-shadow:0 0 0 5px #e0a04a55}}@media(prefers-reduced-motion:reduce){.spk.gra{animation:none}}
+.say[data-say]{pointer-events:auto;cursor:pointer}.say.gra{box-shadow:0 0 0 3px #e0a04a}
+.orb{cursor:pointer}.orb:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#mus[aria-pressed=false]{opacity:.55}#mus[aria-pressed=false]:after{content:"";position:absolute;width:26px;height:2.5px;background:#e06a55;transform:rotate(-45deg)}#mus{position:relative}
+.sw.suw{flex-wrap:wrap}.suw input{flex:1;min-width:120px;accent-color:#c9923a}.szyk{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.szyk .zle{background:#7a2320;color:#fff}.szyk button:disabled{opacity:.3}
+.tag.kartka i{display:none}

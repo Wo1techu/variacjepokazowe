@@ -24,12 +24,12 @@
     <button type="button" id="jour" class="stone" data-ico="quill" aria-label="Dziennik słów"><span>Słówka</span><b id="jn">0</b><b id="jd" hidden></b></button>
     <button type="button" id="ksi" class="stone" data-ico="scroll" aria-label="Księga przygód: historia, misje, zagadki"><span>Przygoda</span><b id="kn"></b></button>
     <div class="purse stone"><span><span id="coins">0</span> <small>monet</small></span><span><span id="streak">0</span> <small>dni z rzędu</small></span></div>
-    <div class="zoom"><button type="button" class="sq stone" id="vesp" data-ico="horse" aria-label="Koń" aria-pressed="false" hidden></button><button type="button" class="sq stone" id="zin" data-ico="plus" aria-label="Przybliż"></button><button type="button" class="sq stone" id="zout" data-ico="minus" aria-label="Oddal"></button></div>
+    <div class="zoom"><button type="button" class="sq stone" id="vesp" data-ico="horse" aria-label="Koń" aria-pressed="false" hidden></button><button type="button" class="sq stone" id="mus" data-ico="nuta" aria-label="Muzyka" aria-pressed="true"></button><button type="button" class="sq stone" id="zin" data-ico="plus" aria-label="Przybliż"></button><button type="button" class="sq stone" id="zout" data-ico="minus" aria-label="Oddal"></button></div>
   </div>
   <div id="banner" aria-live="polite"></div>
   <button type="button" id="use" class="stone" hidden></button>
   <nav id="dock" aria-label="Menu gry">
-    <div class="orb" id="orbx" title="Doświadczenie"><b id="lvl">1</b><small>poziom</small></div>
+    <div class="orb" id="orbx" role="button" tabindex="0" title="Doświadczenie: otwórz plecak"><b id="lvl">1</b><small>poziom</small></div>
     <div class="bar7 stone">
       <button type="button" class="mb" data-m="map" data-ico="map"><span>Mapa</span></button>
       <button type="button" class="mb" data-m="book" data-ico="book"><span>Zeszyt</span><b id="due" hidden></b></button>
@@ -39,7 +39,7 @@
       <button type="button" class="mb" data-m="bag" data-ico="bag"><span>Plecak</span></button>
       <button type="button" class="mb" data-m="settings" data-ico="gear"><span>Opcje</span></button>
     </div>
-    <div class="orb" id="orbm" title="Pamięć: ile zwrotów nie czeka na powtórkę"><b id="memt">0%</b><small>pamięć</small></div>
+    <div class="orb" id="orbm" role="button" tabindex="0" title="Pamięć: ile zwrotów masz świeżo w głowie. Kliknij, by dowiedzieć się więcej"><b id="memt">0%</b><small>pamięć</small></div>
   </nav>
 </main>
 <div id="veil" hidden><div id="panel" class="panel" role="dialog" aria-modal="true" aria-label="Okno gry" tabindex="-1"></div></div>
@@ -48,7 +48,8 @@
 <noscript>Ta gra wymaga JavaScriptu.</noscript>
 <script src="vendor/three.min.js"></script>
 <script src="gra/kurs1.js"></script><script src="gra/kurs2.js"></script><script src="gra/tresc.js"></script><script src="gra/slowa.js"></script><script src="gra/rzeczy.js"></script>
-<script src="gra/zagadki.js"></script><script src="gra/swiat.js"></script><script src="gra/farby.js"></script><script src="gra/budowle.js"></script><script src="gra/bron.js"></script><script src="gra/postacie.js"></script><script src="gra/obrazy.js"></script><script src="gra/malowane.js"></script><script src="gra/lalka_obrazy.js"></script><script src="gra/lalka.js"></script><script src="gra/ludzie.js"></script><script src="gra/miasta.js"></script><script src="gra/miejsca.js"></script><script src="gra/wnetrza.js"></script><script src="gra/stwory.js"></script><script src="gra/stwory_obrazy.js"></script><script src="gra/malowane_stwory.js"></script><script src="gra/silnik.js"></script>
-<script src="gra/stan.js"></script><script src="gra/glosy.js"></script><script src="gra/glos.js"></script><script src="gra/dziennik.js"></script><script src="gra/historia.js"></script><script src="gra/rozmowy.js"></script><script src="gra/przygoda.js"></script><script src="gra/ui.js"></script>
+<script src="gra/zagadki.js"></script>
+<script src="gra/kartki.js"></script><script src="gra/swiat.js"></script><script src="gra/farby.js"></script><script src="gra/budowle.js"></script><script src="gra/bron.js"></script><script src="gra/postacie.js"></script><script src="gra/obrazy.js"></script><script src="gra/malowane.js"></script><script src="gra/lalka_obrazy.js"></script><script src="gra/lalka.js"></script><script src="gra/ludzie.js"></script><script src="gra/miasta.js"></script><script src="gra/miejsca.js"></script><script src="gra/wnetrza.js"></script><script src="gra/stwory.js"></script><script src="gra/stwory_obrazy.js"></script><script src="gra/malowane_stwory.js"></script><script src="gra/silnik.js"></script>
+<script src="gra/stan.js"></script><script src="gra/glosy.js"></script><script src="gra/glos.js"></script><script src="gra/muzyka.js"></script><script src="gra/dziennik.js"></script><script src="gra/historia.js"></script><script src="gra/rozmowy.js"></script><script src="gra/przygoda.js"></script><script src="gra/ui.js"></script>
 </body>
 </html>

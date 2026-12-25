@@ -28,6 +28,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/historia.js` | Historia bohatera: 14 scen z wyborami; zapis scen opisany na początku pliku |
 | `gra/przygoda.js`, `gra/rozmowy.js` | Odtwarzanie scen, rozmowy (wybór lub własne pisanie), kowal, misje, Księga przygód |
 | `gra/zagadki.js`, `gra/bron.js` | 62 zagadki po włosku; miecze i łupy z cenami |
+| `gra/kartki.js`, `gra/muzyka.js`, `gra/muzyka/*.mp3` | 40 zdań na spadających kartkach i 38 kwestii przechodniów; cicha muzyka w tle (miasta, lochy), która przycicha, gdy ktoś mówi |
 | `vendor/three.min.js` | three.js r128 (licencja MIT) |
 
 ## Zmiany w treści

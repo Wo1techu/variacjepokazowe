@@ -4,7 +4,7 @@ const CARDS='italiano.v1',GAME='italiano.gra',GAP=[0,1,3,7,14,30,60],NEW=10,C=TR
 const day=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},beasts:{},place:'',dom:null,news:0,spots:true,timer:true,sword:'vecchia',swords:{},loot:{},story:{},mis:{},zag:{}});
+const fresh=()=>({v:1,t:0,name:'',hero:0,level:1,xp:0,coins:0,own:{},gear:{},done:{},boss:{},finds:{},seen:{},town:'ortisei',pos:null,streak:{d:0,n:0,best:0},daily:{d:0},best:{},hard:{},notes:{},sound:true,pixel:false,intro:false,cur:null,look:null,words:{},chest:{},asks:{},beasts:{},place:'',dom:null,news:0,spots:true,timer:true,sword:'vecchia',swords:{},loot:{},story:{},mis:{},zag:{},kar:{},music:40,paper:true,gwar:true});
 const Z={day,GAP,db:{c:{},n:{}},g:fresh(),on:null,cloud:null};
 {const a=read(CARDS);if(a&&a.c)Z.db={c:a.c,n:a.n||{}};const b=read(GAME);if(b&&b.v)Z.g={...fresh(),...b}}
 let timer;
@@ -12,7 +12,7 @@ Z.save=()=>{Z.g.t=Date.now();write(CARDS,Z.db);write(GAME,Z.g);Z.on?.();if(Z.clo
 Z.quiet=()=>write(GAME,Z.g);
 // Łączenie dwóch zapisów: nic, czego się nauczyłeś, nie ginie
 Z.merge=(g,db)=>{const a=Z.g,newer=(g.t||0)>(a.t||0),r={...fresh(),...(newer?a:g),...(newer?g:a)};
-  for(const k of['done','boss','finds','own','best','notes','seen','chest','asks','beasts','swords','zag']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
+  for(const k of['done','boss','finds','own','best','notes','seen','chest','asks','beasts','swords','zag','kar']){r[k]={...(newer?a:g)[k],...(newer?g:a)[k]}}
   for(const k in r.best)r.best[k]=Math.max(a.best?.[k]||0,g.best?.[k]||0);for(const k in r.seen)r.seen[k]=[...new Set([...(a.seen?.[k]||'').split(','),...(g.seen?.[k]||'').split(',')].filter(Boolean))].join();
   {const S=o=>Object.keys(o?.s||{}).length;r.story=S(a.story)>S(g.story)?a.story:g.story||a.story}r.xp=Math.max(a.xp,g.xp||0);r.t=Math.max(a.t,g.t||0);r.intro=a.intro||g.intro;const s=a.streak,q=g.streak||s;r.streak=(q.d||0)>s.d||((q.d||0)===s.d&&q.n>s.n)?{...q}:{...s};r.streak.best=Math.max(s.best,q.best||0);r.words={...a.words};for(const id in g.words||{}){const x=g.words[id],y=r.words[id];if(okWord(id,x)&&(!y||last2(x)>last2(y)||(last2(x)===last2(y)&&x.b>y.b)))r.words[id]={b:x.b,t:x.t}}r.news=Math.max(a.news||0,g.news||0);r.look=r.look||a.look||g.look||null;Z.g=r;
   for(const id in db?.c||{}){const x=db.c[id],y=Z.db.c[id];if(!C[id]||!Number.isFinite(x?.d)||!Number.isFinite(x?.b))continue;const last=v=>v.d-GAP[v.b];if(!y||last(x)>last(y)||(last(x)===last(y)&&x.b>y.b))Z.db.c[id]={b:x.b,d:x.d}}
