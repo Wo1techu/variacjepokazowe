@@ -1,12 +1,13 @@
 // Silnik: scena izometryczna, chodzenie, mgła wojny, portrety, minimapa.
 {
-const {MAP,H,TEX,textures,canvas,U,patch,Batch,P,X,rng,fbm,lerp,clamp,smooth}=SWIAT;
+const {H,TEX,textures,canvas,U,patch,Batch,P,X,rng,fbm,lerp,clamp,smooth}=SWIAT;
 const {M,Site,bridgeMesh}=MIASTA;
 const phone=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const DIR=new THREE.Vector3(1,.86,1).normalize(),COLD=new THREE.Vector2();
 const E={ready:false,town:null,paused:false,hero:null,npcs:[],on:{},view:phone?13.6:12,ride:false,pixel:false};
 let R3,scene,cam,mats,charMats,root,box,sunL,hemiL,heroL,lampLs=[],glow,snow,puffs,gulls=[],walkers=[],labels,S,def,grid,path=[],goal=null,keys={},holdPt=null,macro,maskC,depthC,exp,sat,fow,fowT,mini,miniBase,time=0,last=0,cellsSeen,stepT=0,hidden=false,smooths=new THREE.Vector3(),burst=[];
-const GN=128,GC=MAP/GN; // siatka przejść
+// Rozmiar świata zależy od miejsca: większe miasto rośnie na wschód i południe, więc stare współrzędne zostają
+let MAP=96,GN=128,GC=.75;
 
 const mkMats=(see,pat=true)=>{const o={};const phong=(k,tex,x={})=>{const m=new THREE.MeshPhongMaterial({map:TEX[tex],vertexColors:true,shininess:x.sh??6,specular:x.sp??0x111111,...x.o});if(x.bump&&!phone){m.bumpMap=TEX[tex];m.bumpScale=x.bump}o[k]=pat?patch(m,see):m};
   phong('plain','plain');phong('plaster','plaster',{bump:.02});phong('stone','stone',{bump:.05});phong('slab','slab',{bump:.05});phong('cobble','cobble',{bump:.06});phong('dirt','dirt');phong('tile','tile',{bump:.07});phong('wood','wood',{bump:.03});phong('leaf','leaf',{o:{flatShading:false}});phong('rock','rock',{bump:.08});phong('snow','snow',{sh:30,sp:0x334455});phong('rubble','rubble',{bump:.09});phong('shingle','shingle',{bump:.07});phong('thatch','thatch',{bump:.06});phong('cloth','cloth');phong('rug','rug');phong('rug2','rug2');phong('spray','spray',{sh:2,sp:0x050505,o:{alphaTest:.42,side:THREE.DoubleSide}});phong('lead','lead',{sh:70,sp:0x667788});
@@ -38,7 +39,7 @@ const size=()=>{if(!R3)return;const w=BW=box.clientWidth||1,h=BH=box.clientHeigh
 E.resize=size;E.zoom=k=>{E.view=clamp(E.view*k,E.lupa||7.5,23);size()};
 
 /* ---------- budowa miasta ---------- */
-const terrain=()=>{const N=192,pos=[],uv=[],idx=[],D=def;const st=MAP/N;
+const terrain=()=>{const N=MAP*2,pos=[],uv=[],idx=[],D=def;const st=MAP/N;
   for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){const x=-H+i*st,z=-H+j*st;pos.push(x,D.h(x,z),z);uv.push(i/N,1-j/N)}
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i;idx.push(a,a+N+1,a+1,a+1,a+N+1,a+N+2)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
@@ -69,7 +70,7 @@ const waterPlane=()=>{const [a,b]=def.water,D=new THREE.CanvasTexture(depthC);TX
 
 const bridgeAt=(x,z)=>{for(const b of def.bridges){const dx=b.b[0]-b.a[0],dz=b.b[1]-b.a[1],L=Math.hypot(dx,dz),t=((x-b.a[0])*dx+(z-b.a[1])*dz)/(L*L);if(t<-.02||t>1.02)continue;const q=Math.abs((x-b.a[0])*dz-(z-b.a[1])*dx)/L;if(q<b.w/2-.35)return b.y+b.up*Math.sin(clamp(t,0,1)*Math.PI)+.02}return null};
 const groundY=(x,z)=>{const h=def.h(x,z),b=bridgeAt(x,z);return b==null?Math.max(h,-.5):Math.max(h,b)};
-const open=(x,z)=>{const lim=def.id==='firenze'?37.5:28.5;if(x<-28.5||z<-28.5||x>(def.bridges.some(b=>b.b[0]>lim-6)?37.5:lim)||z>28.5)return false;const b=bridgeAt(x,z);if(b==null){const h=def.h(x,z);if(h<-.08||h>.75)return false}if(def.wolne&&!def.wolne(x,z))return false;
+const open=(x,z)=>{const dal=def.daleko||0,lim=(def.id==='firenze'?37.5:28.5)+dal;if(x<-28.5||z<-28.5||x>(def.bridges.some(b=>b.b[0]>lim-6)?37.5:lim)||z>28.5+dal)return false;const b=bridgeAt(x,z);if(b==null){const h=def.h(x,z);if(h<-.08||h>.75)return false}if(def.wolne&&!def.wolne(x,z))return false;
   // przy ścianach trzymamy większy odstęp, bo malowana postać jest szersza niż jej stopy
   for(const q of S.boxes){const m=Math.max(q[2]-q[0],q[3]-q[1])>2?.46:.34;if(x>q[0]-m&&x<q[2]+m&&z>q[1]-m&&z<q[3]+m)return false}for(const[a,c,r]of S.circles)if((a-x)**2+(c-z)**2<(r+.3)**2)return false;return true};
 const cell=v=>clamp(Math.floor((v+H)/GC),0,GN-1),mid=i=>-H+(i+.5)*GC;
@@ -86,7 +87,7 @@ const route=(x,z,tx,tz)=>{const near=(cx,cz)=>{let bi=-1,bd=1e9;const ci=cell(cx
   const out=[];let i=0;while(i<pts.length-1){let j=Math.min(pts.length-1,i+40);while(j>i+1&&!los(pts[i],pts[j]))j--;out.push(pts[j]);i=j}return out};
 
 const TXM=[];const dispose=o=>o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.isMesh&&m.material.map&&!Object.values(TEX).includes(m.material.map)){m.material.map.dispose();m.material.dispose()}});
-E.load=(id,st)=>{if(id==='dom')M.dom.ustaw(st.dom);def=M[id];def.id=id;E.town=id;if(root){scene.remove(root);dispose(root);TXM.splice(0).forEach(t=>t.dispose())}pomiar=[];root=new THREE.Group();labels.innerHTML='';E.npcs=[];walkers=[];gulls=[];path=[];goal=null;burst=[];E.endDuel();for(const o of lupy)E.on.lup?.(o.id);lupy=[];iskry=[];wilk=null;floats=[];E.unlight();E.pin=null;hover=null;spots.forEach(s=>s.el.remove());spots=[];
+E.load=(id,st)=>{if(id==='dom')M.dom.ustaw(st.dom);def=M[id];def.id=id;E.town=id;{const dal=def.daleko||0;MAP=96+dal;GN=Math.ceil(MAP/.75);GC=MAP/GN;U.uMap.value=MAP;const c=sunL.shadow.camera;c.left=c.bottom=-44-dal*.62;c.right=c.top=44+dal*.62;c.updateProjectionMatrix();sunL.target.position.set(dal/2,0,dal/2);sunL.target.updateMatrixWorld()}if(root){scene.remove(root);dispose(root);TXM.splice(0).forEach(t=>t.dispose())}pomiar=[];root=new THREE.Group();labels.innerHTML='';E.npcs=[];walkers=[];gulls=[];path=[];goal=null;burst=[];E.endDuel();for(const o of lupy)E.on.lup?.(o.id);lupy=[];iskry=[];wilk=null;floats=[];E.unlight();E.pin=null;hover=null;spots.forEach(s=>s.el.remove());spots=[];
   S=new Site(def,id.length*13+id.charCodeAt(0));const t=TRESC.towns.find(q=>q.id===id)||{lessons:[],finds:[]};
   def.npc.forEach(p=>S.hold(p[0],p[1],1.5));if(def.boss)S.hold(...def.boss,3);def.finds.forEach(p=>S.hold(p[0],p[1],1));S.hold(...def.spawn,2);if(def.gate)S.hold(...def.gate,2.2);if(def.portal)S.hold(...def.portal,2);
   def.build(S);def.bridges.forEach(b=>bridgeMesh(S,b));
@@ -97,7 +98,7 @@ E.load=(id,st)=>{if(id==='dom')M.dom.ustaw(st.dom);def=M[id];def.id=id;E.town=id
   const mesh=S.B.build(mats);if(def.lit===0||(!def.night&&def.lit<.2))0;root.add(terrain(),mesh);if(def.water)root.add(waterPlane());
   buildGrid();thingsPrep(mesh);if(S.B.paint)SWIAT.obrazy(S,mesh,E.things);
   // światło
-  scene.background=new THREE.Color(def.bg);scene.background.multiplyScalar(.35);const[c,i,d]=def.sun;sunL.color.set(c);sunL.intensity=i*1.35;sunL.position.set(d[0],d[1],d[2]).normalize().multiplyScalar(90);hemiL.color.set(def.hemi[0]);hemiL.groundColor.set(def.hemi[1]);hemiL.intensity=def.hemi[2]*1.5;heroL.color.set(def.hero[0]);heroL.intensity=def.hero[1];heroL.distance=def.hero[2];R3.toneMappingExposure=def.exp;
+  scene.background=new THREE.Color(def.bg);scene.background.multiplyScalar(.35);const[c,i,d]=def.sun;sunL.color.set(c);sunL.intensity=i*1.35;sunL.position.set(d[0],d[1],d[2]).normalize().multiplyScalar(90).add(sunL.target.position);hemiL.color.set(def.hemi[0]);hemiL.groundColor.set(def.hemi[1]);hemiL.intensity=def.hemi[2]*1.5;heroL.color.set(def.hero[0]);heroL.intensity=def.hero[1];heroL.distance=def.hero[2];R3.toneMappingExposure=def.exp;
   const lit=def.night||def.lit>.25,blask=S.B.lamps.filter(v=>!v.dom);lampLs.forEach(l=>{l.intensity=0;l.userData.at=null});E.lamps=lit?S.B.lamps:[];
   if(lit&&blask.length){const g=new THREE.BufferGeometry().setFromPoints(blask.map(v=>v.clone().addScaledVector(DIR,.6)));glow=new THREE.Points(g,new THREE.PointsMaterial({map:E.dot,color:0xffa94d,size:70,sizeAttenuation:false,transparent:true,opacity:def.night?.62:.3,blending:THREE.AdditiveBlending,depthWrite:false}));root.add(glow)}else glow=null;
   snow=null;if(def.snowfall&&!calm){const g=new THREE.BufferGeometry(),a=[];for(let k=0;k<(phone?350:700);k++)a.push(Math.random()*40-20,Math.random()*22,Math.random()*40-20);g.setAttribute('position',new THREE.Float32BufferAttribute(a,3));snow=new THREE.Points(g,new THREE.PointsMaterial({map:E.dot,color:0xffffff,size:phone?5:6,sizeAttenuation:false,transparent:true,opacity:.85,depthWrite:false}));snow.frustumCulled=false;root.add(snow)}
@@ -107,7 +108,7 @@ E.load=(id,st)=>{if(id==='dom')M.dom.ustaw(st.dom);def=M[id];def.id=id;E.town=id
   t.lessons.forEach((l,i)=>addNpc({kind:'lesson',n:l.n,name:l.npc,who:POSTACIE.person(l.look,charMats,l.n)},def.npc[i],l));
   if(def.boss){const f=POSTACIE.foe(id,charMats);if(!f.malowany)f.root.scale.setScalar(.86);addNpc({kind:'boss',name:t.boss.name,who:f},def.boss,t.boss)}
   t.finds.forEach((o,i)=>addNpc({kind:'find',i,name:o.it},def.finds[i],o));if(def.gate)addNpc({kind:'gate',name:'Mapa podróży'},def.gate,{});if(pt)addNpc({kind:'portal',name:'Il portale'},pt,{});
-  if(id==='dom'){addNpc({kind:'exit',name:'Wyjście na zewnątrz'},def.wyjscie,{});for(const o of def.ludzie)addNpc({kind:'ask',i:o.i,name:o.it,pl:o.pl,who:POSTACIE.person({sex:o.obraz==='karczmarka'||o.obraz==='mieszcz'?'f':'m',hair:'#3a2416',style:'krótkie',top:'#7a5a3a',bottom:'#4a3a2c',extra:'-',obraz:o.obraz},charMats,70)},o.p,o);for(const o of def.cele||[])addNpc({kind:o.gracz?'karty':'cel',cel:o.cel,gracz:o.gracz,name:o.name,who:o.gracz&&POSTACIE.person(KARTY.look(KARTY.GRACZE[o.gracz]),charMats,70)},o.p,{})}else drzwi(id);
+  for(const o of def.osoby||[]){const q=ROLE.OSOBY[o.sc];addNpc({kind:'scena',sc:o.sc,name:q.it,who:POSTACIE.person(q.look,charMats,73)},o.p,{})}if(id==='dom'){addNpc({kind:'exit',name:'Wyjście na zewnątrz'},def.wyjscie,{});for(const o of def.ludzie)addNpc({kind:'ask',i:o.i,name:o.it,pl:o.pl,who:POSTACIE.person({sex:o.obraz==='karczmarka'||o.obraz==='mieszcz'?'f':'m',hair:'#3a2416',style:'krótkie',top:'#7a5a3a',bottom:'#4a3a2c',extra:'-',obraz:o.obraz},charMats,70)},o.p,o);for(const o of def.cele||[])addNpc({kind:o.gracz?'karty':'cel',cel:o.cel,gracz:o.gracz,name:o.name,who:o.gracz&&POSTACIE.person(KARTY.look(KARTY.GRACZE[o.gracz]),charMats,70)},o.p,{})}else drzwi(id);
   (def.beasts||[]).forEach(([w,x,z],i)=>addNpc({kind:'beast',i:def.bi??i,w,name:RZECZY.W[w].it,who:POSTACIE.beast(w,charMats)},[x,z],{}));
   loadSeen(st.seen?.[id]);if(def.roads.length)askers(id);E.setHero(st);place(...(st.pos&&st.pos.t===id?[st.pos.x,st.pos.z]:def.spawn));
   const rr=rng(id.length*7+3),stops=[];for(const[w,...p]of def.roads)for(const a of p)if(open(a[0],a[1]))stops.push(a);for(const[a,b,r]of def.plazas)for(let k=0;k<3;k++){const q=[a+(rr()-.5)*r*1.4,b+(rr()-.5)*r*1.4];if(open(...q))stops.push(q)}
@@ -115,7 +116,7 @@ E.load=(id,st)=>{if(id==='dom')M.dom.ustaw(st.dom);def=M[id];def.id=id;E.town=id
   E.refresh(st);E.on.load?.();scene.add(root);R3.shadowMap.needsUpdate=true;miniPrep();R3.compile(scene,cam)};
 // Drzwi: każdy dom, do którego wejścia da się dojść, ma w środku izbę. Rodzaj zależy od kolejności od startu, więc jest stały.
 const drzwi=id=>{const[sx,sz]=def.spawn,L=[],ti=TRESC.towns.findIndex(t=>t.id===id);if(ti<0)return;S.homes.forEach(([x,z,w,d,f],i)=>{const c=[['x',x+w/2+.75,z],['z',x,z+d/2+.75]].filter(q=>!f||q[0]===f);for(const[,a,b]of c){if(!open(a,b))continue;const r=route(sx,sz,a,b);if(!E.reach)continue;L.push({i,x:a,z:b,b:[x-w/2,z-d/2,x+w/2,z+d/2],s:Math.hypot(a-sx,b-sz)});break}});
-  L.sort((a,b)=>a.s-b.s);E.doors=L;L.forEach((o,j)=>{o.k=MIASTA.KOLEJ[(j+ti)%8]});if(L.length>2&&!L.some(o=>o.k==='osteria'))L[0].k='osteria';if(L.length&&!L.some(o=>o.k==='bottega'))L[L.length-1].k='bottega';L.forEach(o=>{const w=MIASTA.RODZAJE[o.k];addNpc({kind:'door',i:o.i,k:o.k,name:w.name},[o.x,o.z],{b:o.b})})};
+  L.sort((a,b)=>a.s-b.s);E.doors=L;let nr=0;L.forEach(o=>{o.k=S.homes[o.i][5]||MIASTA.KOLEJ[(nr+++ti)%8]});if(L.length>2&&!L.some(o=>o.k==='osteria'))L[0].k='osteria';if(L.length&&!L.some(o=>o.k==='bottega'))L[L.length-1].k='bottega';L.forEach(o=>{const w=MIASTA.RODZAJE[o.k];addNpc({kind:'door',i:o.i,k:o.k,name:w.name},[o.x,o.z],{b:o.b})})};
 E.doorOf=t=>E.npcs.find(n=>n.kind==='door'&&t.x>n.data.b[0]-.6&&t.x<n.data.b[2]+.6&&t.z>n.data.b[1]-.6&&t.z<n.data.b[3]+.6);
 // portal stawiamy blisko startu, w wolnym miejscu poza środkiem ulicy
 const portalSpot=()=>{const[sx,sz]=def.spawn;const kand=[];for(let x=sx-11;x<=sx+11;x+=.5)for(let z=sz-11;z<=sz+11;z+=.5){const d=Math.hypot(x-sx,z-sz);if(d<3||d>11||!S.clear(x,z,1.35,-9)||!open(x+1,z+1)||!open(x+1.4,z)||!open(x,z+1.4))continue;let m=0;for(const[w,...p]of def.roads)m=Math.max(m,w/2-MIASTA.poly(x,z,p));const s=d+Math.max(0,m-.4)*5+Math.max(0,x-sx+z-sz+2)*2.5;kand.push([s,x,z])}kand.sort((a,b)=>a[0]-b[0]);buildGrid();
@@ -150,6 +151,7 @@ const place=(x,z)=>{E.hero.root.position.set(x,groundY(x,z),z);smooths.copy(E.he
 /* ---------- walka ze stworem w świecie ---------- */
 let duel=null,floats=[],lupy=[],wstrzas=0,iskry=[];
 E.duel=n=>{path=[];goal=null;keys={};holdPt=null;marker.visible=false;E.unlight();duel={n,hx:0,fx:0,z:E.view};E.fight=true;const p=E.hero.root.position;face(n.x,n.z);E.hero.garda=1;E.hero.root.rotation.y+=.001;n.who.root.rotation.y=Math.atan2(p.x-n.x,p.z-n.z);E.view=Math.min(E.view,phone?10.4:9.2);size();if(E.ride)E.ride=false;n.el.classList.add('duel');if(wilk){const q=wilk.w.root.position;if(Math.hypot(q.x-p.x,q.z-p.z)>4){q.x=p.x+(p.x-n.x)*.6;q.z=p.z+(p.z-n.z)*.6}}};
+E.unik=k=>{if(duel){duel.uk=k;duel.ut=1}};
 E.szykuj=v=>duel?.n.who.szykuj?.(v);
 E.endDuel=()=>{if(!duel)return;duel.n.who.szykuj?.(false);duel.n.el.classList.remove('duel');E.view=duel.z;size();duel=null;E.fight=false;if(E.hero)E.hero.garda=0;nearWas=null};
 E.toSpawn=()=>{place(...def.spawn);E.on.pos?.(E.town,...def.spawn)};
@@ -186,6 +188,7 @@ const duelTick=dt=>{floats=floats.filter(f=>{f.t+=dt;const[x,y]=toScreen(f.x,f.y
   wilkTick(dt);if(wstrzas>0)wstrzas=Math.max(0,wstrzas-dt*3.4);
   if(!duel)return;if(duel.kolej)duel.kolej=duel.kolej.filter(o=>{o.t-=dt;if(o.t>0)return true;o.f();return false});if(!duel)return;const p=E.hero.root.position,n=duel.n,dx=n.x-p.x,dz=n.z-p.z,l=Math.hypot(dx,dz)||1;
   for(const[k,o,s,bx,bz]of[['hx',E.hero,1,p.x,p.z],['fx',n.who,-1,n.x,n.z]]){duel[k]=Math.max(0,duel[k]-dt*2.9);const q=calm?0:Math.sin(Math.min(1,(1-duel[k])*1.35)*Math.PI)*(duel[k]>0?1:0)*Math.min(1.25,l*.48);o.body&&0;const m=o.root.children;for(const c of m){if(c.userData.bz===undefined)c.userData.bz=c.position.z;c.position.z=c.userData.bz+q/o.root.scale.x}if(s>0&&duel.hx>0)E.hero.armR.rotation.x=-2.7*Math.sin((1-duel.hx)*Math.PI)}
+  if(duel.ut>0){duel.ut=Math.max(0,duel.ut-dt*2.1);const s=calm?0:Math.sin(duel.ut*Math.PI),k=duel.uk;for(const c of E.hero.root.children){const u=c.userData;if(u.bx===undefined){u.bx=c.position.x;u.by=c.position.y}c.position.x=u.bx+(k==='r'?-1:k==='l'?1:0)*s*.95;c.position.y=u.by+(k==='u'?1.05:k==='d'?-.5:0)*s;if(!duel.ut){u.bx=u.by=undefined}}}
   };
 
 /* ---------- mgła wojny i powrót barw ---------- */
@@ -313,7 +316,7 @@ const miniPrep=()=>{miniBrudna=true;miniBase=canvas(256);const g=miniBase.getCon
 const tmp=canvas(256);
 const drawMini=()=>{if(!mini||!miniBase||!mini.offsetParent)return;const g=mini.getContext('2d'),n=mini.width,k=n/256*1.02;if(miniBrudna){miniBrudna=false;const t=tmp.getContext('2d');t.globalCompositeOperation='source-over';t.clearRect(0,0,256,256);t.drawImage(miniBase,0,0);t.globalCompositeOperation='multiply';t.drawImage(redAsGray(),0,0,256,256);t.globalCompositeOperation='source-over'}
   g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0b12';g.fillRect(0,0,n,n);g.translate(n/2,n/2);g.scale(k,k*.62);g.rotate(Math.PI/4);g.drawImage(tmp,-128,-128);const s=256/MAP,dot=(x,z,c,r)=>{g.fillStyle='#120c0a';g.beginPath();g.arc(x*s,z*s,r+1.6,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(x*s,z*s,r,0,7);g.fill()};
-  for(const q of E.npcs){if(q.kind==='find'||q.kind==='door'||q.kind==='loot'||q.kind==='kartka'||(q.state==='ok'&&gone(q)))continue;if(!cellsNear(q.x,q.z)&&q.state!=='next')continue;dot(q.x,q.z,q.kind==='gate'||q.kind==='portal'?'#7fd4ff':q.kind==='mistrz'?'#7fe0a0':q.kind==='cuore'?(q.duzy?'#ff5a4a':'#ff9ac0'):q.kind==='ask'?'#cfa6ff':gone(q)?'#ff5a4a':q.state==='ok'?'#7fd08a':'#ffd86b',q.state==='next'?6+Math.sin(time*4)*1.4:4.4)}const p=E.hero.root.position;dot(p.x,p.z,'#fff',4.6)};
+  for(const q of E.npcs){if(q.kind==='find'||q.kind==='door'||q.kind==='loot'||q.kind==='kartka'||(q.state==='ok'&&gone(q)))continue;if(!cellsNear(q.x,q.z)&&q.state!=='next')continue;dot(q.x,q.z,q.kind==='gate'||q.kind==='portal'?'#7fd4ff':q.kind==='mistrz'?'#7fe0a0':q.kind==='scena'?'#8fd0ff':q.kind==='cuore'?(q.duzy?'#ff5a4a':'#ff9ac0'):q.kind==='ask'?'#cfa6ff':gone(q)?'#ff5a4a':q.state==='ok'?'#7fd08a':'#ffd86b',q.state==='next'?6+Math.sin(time*4)*1.4:4.4)}const p=E.hero.root.position;dot(p.x,p.z,'#fff',4.6)};
 const rg=canvas(128);const redAsGray=()=>{const a=exp.getContext('2d').getImageData(0,0,128,128),d=a.data;for(let i=0;i<d.length;i+=4){const v=26+d[i]*.9;d[i]=d[i+1]=d[i+2]=v}rg.getContext('2d').putImageData(a,0,0);return rg};
 
 /* ---------- portret rozmówcy ---------- */

@@ -42,7 +42,7 @@ const trullo=(g,s=1,o={})=>g.tag('trullo',g=>{const R=g.B.R;g.box('plaster','#fb
 
 /* ---------- warsztat: teren, ulice, rozmieszczanie ---------- */
 class Site{
-  constructor(def,seed){this.def=def;this.B=new Batch(seed);this.B.paint=!!(def.paint&&SWIAT.obrazy);this.B.lato=def.detail!=='snow';this.B.lamps=[];this.B.ognie=[];this.B.ukryte=[];this.B.smoke=[];this.B.jets=[];this.R=rng(seed*31+5);this.boxes=[];this.circles=[];this.keep=[];this.homes=[]}
+  constructor(def,seed){this.def=def;this.B=new Batch(seed);this.B.paint=!!(def.paint&&SWIAT.obrazy);this.B.lato=def.detail!=='snow';this.B.lamps=[];this.B.ognie=[];this.B.ukryte=[];this.B.smoke=[];this.B.jets=[];this.R=rng(seed*31+5);this.boxes=[];this.circles=[];this.keep=[];this.homes=[];this.dal=def.daleko||0}
   g(x,z,ry=0,s=1,y){return this.B.at(x,y??Math.max(this.def.h(x,z),0),z,ry,s)}
   roadDist(x,z){let m=1e9;for(const[w,...p]of this.def.roads)m=Math.min(m,poly(x,z,p)-w/2);for(const[a,b,r]of this.def.plazas)m=Math.min(m,Math.hypot(x-a,z-b)-r);return m}
   solid(x,z,r){this.circles.push([x,z,r])}
@@ -52,14 +52,14 @@ class Site{
     for(const q of this.boxes)if(a<q[2]&&c>q[0]&&b<q[3]&&e>q[1])return false;
     for(const[p,q,r]of[...this.keep,...this.circles]){const dx=p-clamp(p,a,c),dz=q-clamp(q,b,e);if(dx*dx+dz*dz<r*r)return false}
     for(const s of[0,.5,1])for(const t of[0,.5,1]){const X=lerp(a,c,s),Z=lerp(b,e,t);if(this.def.h(X,Z)<-.1||this.def.h(X,Z)>.6||this.roadDist(X,Z)<.15)return false}
-    const lim=this.def.town||27;return Math.abs(x)<lim&&Math.abs(z)<lim}
+    const lim=this.def.town||27,l2=lim+this.dal;return x>-lim&&z>-lim&&x<l2&&z<l2}
   houses(cfg,max=40){const R=this.R,spots=[];for(const[w,...p]of this.def.roads)for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;for(let s=0;s<=L;s+=1.1)for(const k of[1,-1])spots.push([a[0]+ux*s,a[1]+uz*s,-uz*k,ux*k,w])}
     for(const[a,b,r]of this.def.plazas)for(let i=0;i<24;i++){const t=i/24*6.283;spots.push([a+Math.cos(t)*r,b+Math.sin(t)*r,Math.cos(t),Math.sin(t),0])}
     let n=0;for(const[x,z,nx,nz,rw]of spots){if(n>=max)break;for(let k=0;k<3;k++){const front=Math.abs(nx)>Math.abs(nz)?(nx<0?'x':'z'):(nz<0?'z':'x'),near=(nx>.5||nz>.5),c=cfg(R,x,z,front,near),w=c.w,d=c.d,ex=Math.abs(nx)>Math.abs(nz)?w/2:d/2,off=rw/2+ex+.75+k*.3,X=x+nx*off,Z=z+nz*off;
       if(!this.free(X,Z,w,d))continue;if(near&&c.fl>2&&!c.keepTall)c.fl=2;
       if(c.make)c.make(this.g(X,Z),c);else house(this.g(X,Z),{...c,front});this.block(X,Z,w,d);this.homes.push([X,Z,w,d,c.make?'':front]);n++;break}}return n}
   // czy mały przedmiot zmieści się w tym miejscu
-  clear(x,z,r,road=.0){const h=this.def.h(x,z);if(h<-.05||h>.6||Math.abs(x)>28||Math.abs(z)>28||this.roadDist(x,z)<road)return false;for(const q of this.boxes)if(x>q[0]-r&&x<q[2]+r&&z>q[1]-r&&z<q[3]+r)return false;for(const[a,b,k]of[...this.circles,...this.keep])if(Math.hypot(a-x,b-z)<k+r+.1)return false;return true}
+  clear(x,z,r,road=.0){const h=this.def.h(x,z);if(h<-.05||h>.6||x<-28||z<-28||x>28+this.dal||z>28+this.dal||this.roadDist(x,z)<road)return false;for(const q of this.boxes)if(x>q[0]-r&&x<q[2]+r&&z>q[1]-r&&z<q[3]+r)return false;for(const[a,b,k]of[...this.circles,...this.keep])if(Math.hypot(a-x,b-z)<k+r+.1)return false;return true}
   // większe rekwizyty przy ulicach i placach, stawiane przed domami
   big(list){const R=this.R,spots=[];for(const[w,...p]of this.def.roads)for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;for(let s=1;s<L;s+=1.3)for(const k of[1,-1])spots.push([a[0]+ux*s,a[1]+uz*s,-uz*k,ux*k,w/2])}
     for(const[a,b,r]of this.def.plazas)for(let i=0;i<20;i++){const t=i/20*6.283;for(let k=0;k<3;k++)spots.push([a+Math.cos(t)*(r-1.7),b+Math.sin(t)*(r-1.7),Math.cos(t),Math.sin(t),-9])}
@@ -73,19 +73,19 @@ class Site{
   walls(c,o={}){const D=this.def,[x,z]=D.gate,side=Math.abs(x)>Math.abs(z),sg=Math.sign(side?x:z),out=o.out??1.5,rw=(D.roads.find(r=>r.slice(1).some(p=>Math.hypot(p[0]-x,p[1]-z)<1.6))||[4])[0]+.3,X1=side?x+sg*out:x,Z1=side?z:z+sg*out,g=this.g(X1,Z1,side?Math.PI/2:0);gatehouse(g,rw,c,o);
     for(const s of[-1,1]){const q=s*(rw/2+1.15);this.solid(side?X1:X1+q,side?Z1+q:Z1,1.2)}
     const spot=(a,b,w,d)=>{for(const u of[-.5,0,.5])for(const v of[-.5,.5]){const h=D.h(a+w*u,b+d*v);if(h<-.05||h>1.1)return false}if(this.roadDist(a,b)<1.5)return false;const[p,q,r,t]=[a-w/2,b-d/2,a+w/2,b+d/2];for(const k of this.boxes)if(p<k[2]&&r>k[0]&&q<k[3]&&t>k[1])return false;for(const[m,n,k]of[...this.circles,...this.keep]){const dx=m-clamp(m,p,r),dz=n-clamp(n,q,t);if(dx*dx+dz*dz<k*k*.8)return false}return true};
-    const line=(vert,at,skip)=>{let run=0;for(let s=-26.4;s<=26.5;s+=2.4){const a=vert?at:s,b=vert?s:at,w=vert?1:2.4,d=vert?2.4:1;if(!spot(a,b,w,d)){run=0;continue}run++;if(run%5===0&&spot(a,b,2.6,2.6)){keep(this.g(a,b),2.2,4.2,c,{...o,roof:o.roof,h:4.2});this.solid(a,b,1.2)}else{rampart(this.g(a,b,vert?Math.PI/2:0),2.42,c,o);this.block(a,b,w,d)}}};
-    if(o.sides!==0){line(true,o.w??-27.6);line(false,o.n??-27.6);if(o.near!==0){line(true,27.6);line(false,27.6)}}}
+    const line=(vert,at,skip)=>{let run=0;for(let s=-26.4;s<=26.5+this.dal;s+=2.4){const a=vert?at:s,b=vert?s:at,w=vert?1:2.4,d=vert?2.4:1;if(!spot(a,b,w,d)){run=0;continue}run++;if(run%5===0&&spot(a,b,2.6,2.6)){keep(this.g(a,b),2.2,4.2,c,{...o,roof:o.roof,h:4.2});this.solid(a,b,1.2)}else{rampart(this.g(a,b,vert?Math.PI/2:0),2.42,c,o);this.block(a,b,w,d)}}};
+    if(o.sides!==0){line(true,o.w??-27.6);line(false,o.n??-27.6);if(o.near!==0){line(true,27.6+this.dal);line(false,27.6+this.dal)}}}
   // duże rzeczy, dla których zabrakło miejsca przy ulicach: szukamy odsłoniętego skrawka blisko drogi
   dostaw(list){const r=rng(77),put=[];this.brak=[];for(const it of list){const[k,...a]=it.split(':'),[w0,d0]=BIG[k]||[1.4,1.4],w=w0+.25,d=d0+.25;let b=null,bs=1e9;
-      for(let x=-23;x<=26;x+=.5)for(let z=-23;z<=24;z+=.5){const h=this.def.h(x,z);if(h<-.05||h>.4)continue;const q=this.roadDist(x,z);if(q<Math.max(w,d)/2-.5||q>6)continue;let ok=true,s=q;
+      for(let x=-23;x<=26+this.dal;x+=.5)for(let z=-23;z<=24+this.dal;z+=.5){const h=this.def.h(x,z);if(h<-.05||h>.4)continue;const q=this.roadDist(x,z);if(q<Math.max(w,d)/2-.5||q>6)continue;let ok=true,s=q;
         for(const n of this.boxes){if(x+w/2>n[0]&&x-w/2<n[2]&&z+d/2>n[1]&&z-d/2<n[3]){ok=false;break}for(const e of[1.5,3,4.5])if(x+e>n[0]&&x+e<n[2]&&z+e>n[1]&&z+e<n[3])s+=4.5-e*.7}
         if(!ok)continue;for(const[m,n,k2]of[...this.circles,...this.keep]){const dx=m-clamp(m,x-w/2,x+w/2),dz=n-clamp(n,z-d/2,z+d/2);if(dx*dx+dz*dz<k2*k2*.8){ok=false;break}}
         if(!ok)continue;for(const[m,n]of put){const e=Math.hypot(m-x,n-z);if(e<7)s+=(7-e)*.8}if(s<bs){bs=s;b=[x,z]}}
       if(!b){this.brak.push(k);continue}put.push(b);PUT[k](this.g(...b),r,...a);this.block(b[0],b[1],w0,d0)}}
   meadow(n,cols,snow){if(!snow)this.scatter(n*2.4,.15,(g,r)=>r()<.16?T.bloom(g,pick(r,cols||['#f0e8d6','#d8324a','#7a6fc0','#f0c33c'])):T.tuft(g,pick(r,['#6f8f3f','#839c4a','#5c7c36'])),{soft:1,road:.12,ext:34,max:5});this.scatter(46,.2,(g,r)=>{for(let i=0;i<3;i++)g.ball('rock',snow?'#8a8f9f':'#a09684',(r()-.5)*.6,.03,(r()-.5)*.6,.16+r()*.16,.12,.16,0)},{soft:1,road:-.45,ext:29,max:2})}
   // domy z dala od ulic, w wolnych miejscach
-  fill(cfg,n,ext=26){const R=this.R;let k=0;for(let i=0;i<n*60&&k<n;i++){const x=Math.round((R()*2-1)*ext*2)/2,z=Math.round((R()*2-1)*ext*2)/2,ff=this.B.paint?(R()<.5?'x':'z'):0,c=cfg(R,x,z,ff||'z',x+z>-6);if(c.fl>2&&x+z>-6)c.fl=2;if(!this.free(x,z,c.w,c.d,.5))continue;const fr=ff||(c.make?'':R()<.5?'x':'z');if(c.make)c.make(this.g(x,z),c);else house(this.g(x,z),{...c,front:fr});this.block(x,z,c.w,c.d);this.homes.push([x,z,c.w,c.d,c.make?'':fr]);k++}return k}
-  scatter(n,rad,draw,o={}){const R=this.R;let k=0;for(let i=0;i<n*14&&k<n;i++){const x=(o.cx||0)+(R()*2-1)*(o.ext||42),z=(o.cz||0)+(R()*2-1)*(o.ext||42),y=this.def.h(x,z);
+  fill(cfg,n,ext=26){const R=this.R;let k=0;for(let i=0;i<n*60&&k<n;i++){const e2=this.dal/2,x=Math.round(((R()*2-1)*(ext+e2)+e2)*2)/2,z=Math.round(((R()*2-1)*(ext+e2)+e2)*2)/2,ff=this.B.paint?(R()<.5?'x':'z'):0,c=cfg(R,x,z,ff||'z',x+z>-6);if(c.fl>2&&x+z>-6)c.fl=2;if(!this.free(x,z,c.w,c.d,.5))continue;const fr=ff||(c.make?'':R()<.5?'x':'z');if(c.make)c.make(this.g(x,z),c);else house(this.g(x,z),{...c,front:fr});this.block(x,z,c.w,c.d);this.homes.push([x,z,c.w,c.d,c.make?'':fr]);k++}return k}
+  scatter(n,rad,draw,o={}){const R=this.R,e2=o.cx==null?this.dal/2:0;let k=0;for(let i=0;i<n*14&&k<n;i++){const x=(o.cx||0)+(R()*2-1)*((o.ext||42)+e2)+e2,z=(o.cz||0)+(R()*2-1)*((o.ext||42)+e2)+e2,y=this.def.h(x,z);
       if(y<-.05||y>(o.max??9)||y<(o.min??-1)||this.roadDist(x,z)<(o.road??rad+.3))continue;let ok=true;for(const q of this.boxes)if(x>q[0]-rad&&x<q[2]+rad&&z>q[1]-rad&&z<q[3]+rad){ok=false;break}
       if(ok)for(const[a,b,r]of[...this.circles,...this.keep])if(Math.hypot(a-x,b-z)<r+rad){ok=false;break}if(!ok)continue;
       draw(this.B.at(x,y-.05,z,R()*6.3),R);if(!o.soft)this.solid(x,z,o.solid??Math.min(rad,.5));else if(o.gap)this.hold(x,z,o.gap);k++}}
@@ -116,9 +116,12 @@ const edge=(x,z,a=25)=>Math.max(0,-x-a,-z-a);
 const M={
 ortisei:{paint:1,
   bg:'#232c4d',night:1,sun:['#9db4ff',.62,[-.35,1,.75]],hemi:['#7f92d8','#6b6f8e',.62],hero:['#ffb765',1.25,15],exp:1.18,detail:'snow',pave:'cobble',road:[150,146,158],snowfall:'#ffffff',lit:.62,
-  roads:[[4.4,[-26,0],[27,0]],[4,[0,0],[0,26]],[3.6,[-14,0],[-14,-15]],[3.6,[14,0],[14,-15]],[3.4,[-14,0],[-14,14],[0,14]],[3.4,[0,17],[16,17]]],plazas:[[0,0,7.2],[14,-17,5]],bridges:[],
-  spawn:[2,15],gate:[0,25.5],npc:[[-9.5,2.6],[5.2,3.6],[-12.3,-10],[20.5,2.6],[-11.6,12]],boss:[14,-18],finds:[[22,-2.6],[7.4,-4.6],[-16.2,7.6],[-2,1.6],[-14,-13.6]],
-  h:(x,z)=>{const e=edge(x,z,25);return e>0?Math.min(26,e*1.25*(.75+fbm(x*.13+9,z*.13,4))+Math.abs(rough(x*2,z*2))*e*1.1):Math.max(0,(x-27)*.12,(z-28)*.1)*fbm(x*.2,z*.2,3)*2},
+  daleko:20,
+  roads:[[4.4,[-26,0],[47,0]],[4,[0,0],[0,46]],[3.6,[-14,0],[-14,-15]],[3.6,[14,0],[14,-15]],[3.4,[-14,0],[-14,14],[0,14]],[3.4,[0,17],[34,17]],[3.6,[-21,30],[41,30]],[3.6,[34,-15],[34,41]],[3.4,[-14,14],[-14,30]],[3.2,[-10,30],[-10,37]],[3.2,[18,30],[18,44]],[3,[34,-13],[24,-13]]],plazas:[[0,0,7.2],[14,-17,5],[20,31,6.4],[34,0,4.6],[-10,37,5.2],[37,-15,5]],bridges:[],
+  spawn:[2,15],gate:[0,45.5],npc:[[-9.5,2.6],[5.2,3.6],[-12.3,-10],[20.5,2.6],[-11.6,12]],boss:[14,-18],finds:[[22,-2.6],[7.4,-4.6],[-16.2,7.6],[-2,1.6],[-14,-13.6]],
+  // osoby, z którymi odgrywa się rozmowy na ulicy
+  osoby:[{sc:'stalla',p:[-6.6,35.2]},{sc:'mercato',p:[23.2,28.6]},{sc:'guardia',p:[2.6,41.6]},{sc:'guaritrice',p:[35.4,-10.6]}],
+  h:(x,z)=>{const e=edge(x,z,25);return e>0?Math.min(26,e*1.25*(.75+fbm(x*.13+9,z*.13,4))+Math.abs(rough(x*2,z*2))*e*1.1):Math.max(0,(x-47)*.12,(z-48)*.1)*fbm(x*.2,z*.2,3)*2},
   tint:(x,z,h,n,s)=>{const w=n*18,k=h>2?smooth(clamp((s-1.15)/.9,0,1))*.8:0;return[lerp(214,124,k)+w,lerp(222,124,k)+w,lerp(240,146,k)+w]},
   build(S){const R=S.R;
     X.xmas(S.g(-2,-2));S.solid(-2,-2,1.9);S.hold(-2,-2,3.5);
@@ -128,11 +131,22 @@ ortisei:{paint:1,
     [['#c3142d',4.6,-2.8+.2],['#2f6b4f',-6.5,-4.4],['#c3142d',-1.6,5.9]].forEach(([c,x,z],i)=>{X.stall(S.g(x,z),c,[['mela','pane','formaggio'],['prosciutto','formaggio','uovo'],['candela','limone','mela']][i]);S.block(x,z,2.8,1.4);const q=S.g(x,z);if(S.B.paint){const L=new THREE.Vector3(1,2,.9).applyMatrix4(q.M);L.dom=1;S.B.lamps.push(L)}else torch(q,1.2,1.5,.7)});
     X.snowman(S.g(8.4,-5.4,.6));S.solid(8.4,-5.4,.6);S.g(-17.6,7.6).card('niedzwiedz',st=>{st.cyl('wood','#6b4226',0,0,0,1.3,.7);T.cat;st.cyl('wood','#a97c4b',0,.7,0,.6,1.4,{t:.75});st.orb('wood','#a97c4b',0,2.35,0,.55,.65);for(const s of[-1,1]){st.cyl('wood','#a97c4b',s*.3,2.5,0,.1,.7,{s:5,rz:-s*.7});st.orb('wood','#a97c4b',s*.35,1.5,.1,.25,.7,.25)}});S.solid(-17.6,7.6,.8);
     S.g(-3.9,.1).card('prezenty',g=>{for(const[x,z,s]of[[0,0,.6],[.6,.3,.45],[-.2,.6,.45]])g.box('plain','#8c2f39',x,0,z,s,s,s)});S.solid(-3.7,.3,.6);
-    S.walls('#a8a6ae',{roof:'#5a4a50',snow:1,lit:1,flag:'#8c2f39',flag2:'#d9b25a',w:-24.4,n:-24.2});S.big(['forge','chest','horse','campfire','stall:#8c2f39:prosciutto:formaggio:pane','hay','rack','bell','key','cow','sheep','drum','lectern','cart:hay','sword','table','chest']);
-    const cfg=(r,_x,_z,f,near)=>({w:4.6+r()*2.2,d:4.4+r()*1.4,fl:2+(r()<.35),wall:pick(r,['#efe2c8','#e6d3b0','#dcc7a6','#f0e6d2']),timber:pick(r,['#4f3422','#5e3f29','#6b4a30']),rm:'shingle',trim:'#b9ad9b',flag:r()<.15?'#8c2f39':0,shut:pick(r,['#2f5d50','#8c2f39','#33506b']),roof:'gable',rc:'#6a5a50',snow:1,lit:.62,flowers:.3,fl2:0,balc:.4,over:.7,lamp:r()<.6,sign:r()<.25?'#8c2f39':0,...dompick(S,r,f,near)});S.houses(cfg,26);S.fill(cfg,6,24);S.clutter([...YARD,'basket:mela','basket:uovo','logs','ladder','basket:pane'],64);S.meadow(0,0,1);
+    // stajnia z wybiegiem: budynek, ogrodzenie, konie, siano i wóz
+    {const h=S.g(-18.6,37.4);house(h,{paint:'domD',w:5,d:6.6,front:'x',fl:2,wall:'#d8c09a',timber:'#4f3422',trim:'#b9ad9b',shut:'#2f5d50',roof:'gable',rm:'shingle',rc:'#6a5a50',snow:1,lit:.6,sign:'#6b3f24'});S.block(-18.6,37.4,5,6.6);S.homes.push([-18.6,37.4,5,6.6,'x','stalla']);
+      const pl=(x,z,l,v)=>{X.fence(S.g(x,z,v?Math.PI/2:0),l);v?S.block(x,z,.3,l):S.block(x,z,l,.3)};pl(-9.6,42.1,4.6);pl(-4.4,42.1,1.6);for(const z of[43.1,45.1])for(const x of[-13.6,-3.6])pl(x,z,2,1);for(const x of[-12.4,-9.8,-7.2,-4.8])pl(x,46.2,2.5);
+      for(const[x,z,c,a]of[[-11.4,44.3,'#6b3f24',.4],[-8.4,44.8,'#cfc6b8',2.2],[-15.2,33.6,'#3a2a22',1.2]]){X.horse(S.g(x,z,a),c);S.solid(x,z,.8)}
+      X.hay(S.g(-5,44.4));S.block(-5,44.4,1.8,1.8);X.trough(S.g(-11.8,40.4));S.block(-11.8,40.4,2,.8);X.cart(S.g(-16.4,42.8),'hay');S.block(-16.4,42.8,2.6,1.8);X.bucket(S.g(-14.8,36));S.solid(-14.8,36,.35);S.hold(-6,42.1,1)}
+    // rynek na południu: studnia, kramy i stoły
+    X.well(S.g(20,31));S.solid(20,31,1.3);[['#c9962c',15.6,28.6,['patata','carota','mela']],['#2f5d50',24.8,33.6,['formaggio','pane','uovo']],['#8c2f39',16.4,35,['candela','prosciutto','mela']]].forEach(([c,x,z,f])=>{X.stall(S.g(x,z),c,f);S.block(x,z,2.8,1.4)});
+    // kaplica na wschodzie i zamarznięty staw
+    S.g(41,-18.6).card('kosciol',g=>church(g,{w:6,l:9,h:5.2,wall:'#f3ead8',trim:'#cfc4b2',rc:'#5a4a48',snow:1,lit:1}),{fold:[6,9]});S.block(41,-18.6,6.4,9.6);
+    S.g(41,38.6).tag('ghiaccio',g=>{g.cyl('snow','#eaf3ff',0,-.04,0,10.6,.1,{s:26});g.cyl('lead','#9fc4d8',0,-.02,0,9.4,.12,{s:26});for(const[a,b,l,q]of[[-1.6,.6,3.4,.5],[1.2,-1.3,2.8,-.7],[.4,1.9,2.2,1.4]])g.box('plain','#dff0fa',a,.1,b,l,.012,.05,q)});S.keep.push([41,38.6,5.2]);X.bench(S.g(36.6,42.8));S.solid(36.6,42.8,.7);X.snowman(S.g(44.6,33.4));S.solid(44.6,33.4,.6);
+    X.mill(S.g(43.4,12.4));S.block(43.4,12.4,4.8,4.8);
+    S.walls('#a8a6ae',{roof:'#5a4a50',snow:1,lit:1,flag:'#8c2f39',flag2:'#d9b25a',w:-24.4,n:-24.2});S.big(['forge','chest','horse','campfire','stall:#8c2f39:prosciutto:formaggio:pane','hay','rack','bell','key','cow','sheep','drum','lectern','cart:hay','sword','table','chest','cow','sheep','cart:hay','stall:#33506b:pane:formaggio:mela','campfire','horse','hay','chest']);
+    const cfg=(r,_x,_z,f,near)=>({w:4.6+r()*2.2,d:4.4+r()*1.4,fl:2+(r()<.35),wall:pick(r,['#efe2c8','#e6d3b0','#dcc7a6','#f0e6d2']),timber:pick(r,['#4f3422','#5e3f29','#6b4a30']),rm:'shingle',trim:'#b9ad9b',flag:r()<.15?'#8c2f39':0,shut:pick(r,['#2f5d50','#8c2f39','#33506b']),roof:'gable',rc:'#6a5a50',snow:1,lit:.62,flowers:.3,fl2:0,balc:.4,over:.7,lamp:r()<.6,sign:r()<.25?'#8c2f39':0,...dompick(S,r,f,near)});S.houses(cfg,46);S.fill(cfg,8,24);S.clutter([...YARD,'basket:mela','basket:uovo','logs','ladder','basket:pane'],96);S.meadow(0,0,1);
     S.along(8,g=>X.torch(g));if(S.B.paint)S.dostaw(['forge','horse','campfire','cart:hay','sheep','bell','hay','table','rack','sword','lectern']);
     for(const[x,z]of[[4,9],[9,-13]]){X.bench(S.g(x,z,.0));S.solid(x,z,.7)}
-    S.scatter(120,1.2,(g,r)=>T.pine(g,.9+r()*.75,1),{max:11,road:1.4,solid:.95});S.scatter(34,.7,(g,r)=>{const n=SWIAT.zimowe(r);g.card(n,g=>{T.rock(g,.6+r()*1.3,'#7f8496');g.orb('snow','#f4f8ff',0,.55,0,1,.4,.9)},{flip:r()<.5,lift:.9})},{max:16,road:1})}
+    S.scatter(190,1.2,(g,r)=>T.pine(g,.9+r()*.75,1),{max:11,road:1.4,solid:.95});S.scatter(52,.7,(g,r)=>{const n=SWIAT.zimowe(r);g.card(n,g=>{T.rock(g,.6+r()*1.3,'#7f8496');g.orb('snow','#f4f8ff',0,.55,0,1,.4,.9)},{flip:r()<.5,lift:.9})},{max:16,road:1})}
 },
 venezia:{paint:1,domy:'we',
   bg:'#5fa3a5',sun:['#ffdcab',.74,[-.55,1,.45]],hemi:['#cfe0ea','#8a9a8f',.44],hero:['#ffe0b0',0,1],exp:1.02,detail:'grass',pave:'slab',road:[176,164,146],water:['#2f8f8c','#7fd0c4'],lit:.05,

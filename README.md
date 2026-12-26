@@ -23,12 +23,14 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/lalka.js`, `gra/lalka_obrazy.js` | Bohater jako lalka ze stawami: stopa oparta o ziemię stoi w jednym miejscu mapy, ręce i tułów pracują osobno |
 | `gra/glos.js`, `gra/glosy.js`, `gra/glosy/*.mp3` | Głosy lektorów (ElevenLabs): odtwarzacz, indeks „tekst → plik, początek, długość” i nagrania. Ceny powyżej stu, opis bohatera i część czasów składa się z kawałków. Tekst bez nagrania czyta włoski głos przeglądarki, jeśli jest. Zmiana włoskiego zdania w treści wymaga nowego nagrania |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
-| `gra/wnetrza.js` | Izby za drzwiami domów: sześć rodzajów wnętrz |
+| `gra/wnetrza.js` | Izby za drzwiami domów: siedem rodzajów wnętrz |
 | `gra/malowane_stwory.js`, `gra/stwory_obrazy.js` | Malowane stwory i przeciwnicy z miast, po cztery klatki |
 | `gra/historia.js` | Historia bohatera: 14 scen z wyborami; zapis scen opisany na początku pliku |
 | `gra/spotkania.js` | Szesnaście rozmów z przechodniami (po dwie osoby w mieście) |
 | `gra/atrakcje.js` | Po co jest każde miasto: mistrz z zajęciem i podarunkiem, ciekawostki, paszport z pieczęciami, powody wejścia do domów |
-| `gra/karty.js` | Scopa w karczmie: karty, przeciwnicy, rozmowy przy stole |
+| `gra/karty.js` | Scopa w karczmie: karty, przeciwnicy, rozmowy przy stole, lekcja gry i podpowiedź przy każdym ruchu |
+| `gra/rola.js`, `gra/odegraj.js` | Rozmowy na niby: 11 scenek (format opisany na początku `rola.js`) i ich odgrywanie: z wyborem lub pisaniem, z pamięci, z zamianą ról |
+| `gra/cechy.js` | Karta bohatera: pięć cech, dziesięć umiejętności i to, co dają w walce, sklepie i nauce |
 | `gra/kuznia.js` | Cztery zabawy językowe: kuźnia czasowników, łańcuch słów, krosno zgody, most przyimków. Listy pytań, powtórki w odstępach, te same pytania w walce |
 | `gra/ksiazki.js`, `gra/czytelnia.js` | 18 książek (26 tekstów po kilkanaście zdań) z lukami, tłumaczeniem i słówkami; czytanie i zadania po tekście. Format opisany na początku `ksiazki.js` |
 | `gra/zdania.js` | Zdania z poznanych słów: gotowe zdania i wzory, z których gra układa nowe |
