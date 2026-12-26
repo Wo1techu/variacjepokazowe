@@ -21,6 +21,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/farby.js` | Faktury, liście, filtr obrazu i ramy okien |
 | `gra/malowane.js`, `gra/obrazy.js`, `gra/ludzie.js` | Malowane Ortisei i Wenecja: obrazy domów, rzeczy, zwierząt i ludzi ustawione w miejscu brył |
 | `gra/lalka.js`, `gra/lalka_obrazy.js` | Bohater jako lalka ze stawami: stopa oparta o ziemię stoi w jednym miejscu mapy, ręce i tułów pracują osobno |
+- `gra/kon.js`, `gra/kon_obrazy.js`: malowany koń pod siodłem, widok z przodu i z tyłu, nogi zginane w stawach (obrazy składa skrypt kon.py)
 | `gra/glos.js`, `gra/glosy.js`, `gra/glosy/*.mp3` | Głosy lektorów (ElevenLabs): odtwarzacz, indeks „tekst → plik, początek, długość” i nagrania. Ceny powyżej stu, opis bohatera i część czasów składa się z kawałków. Tekst bez nagrania czyta włoski głos przeglądarki, jeśli jest. Zmiana włoskiego zdania w treści wymaga nowego nagrania |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
 | `gra/wnetrza.js` | Izby za drzwiami domów: siedem rodzajów wnętrz |

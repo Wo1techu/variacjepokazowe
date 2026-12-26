@@ -38,7 +38,7 @@ const TXL={};window.lalka=(H,mats,farba,stroj)=>{
     const cr=Math.cos(r),sr=Math.sin(r);Z.back=world&&(Z.back?cr<.12:cr<-.12);if(sr>.14)Z.flip=-1;else if(sr<-.14)Z.flip=1;if(!world){Z.flip=sr>.02?-1:1}
     const n=Z.back?'tyl':'przod',v=V[n],F=Z.flip;if(n!==widokT){widokT=n;m.map=m.emissiveMap=cm.map=tex[n];s.geometry=G[n];maluj(n);cien.geometry.dispose();cien.geometry=G[n].clone();for(const f of st)f.nowe=1}
     const dx=o.dx,dz=o.dz,dl=Math.hypot(dx,dz),idzie=o.idzie&&!ride&&world;Z.ruch=cl(Z.ruch+(idzie?dt*9:-dt*6),0,1);const w=gl(Z.ruch);
-    let hx=sr,hz=cr;{const a=hx*F,l=Math.hypot(a,hz)||1;Z.hd=[a/l,hz/l]}const hd=Z.hd,bok=[hd[1],-hd[0]];
+    let hx=sr,hz=cr;{const a=hx*F,l=Math.hypot(a,hz)||1;Z.hd=[a/l,hz/l]}const hd=ride?[-.707,Z.back?-.707:.707]:Z.hd,bok=[hd[1],-hd[0]];
     // świat -> układ ekranu (a w prawo, b do widza), z odbiciem lustrzanym
     const lok=(x,z)=>{const p=(x-X)/sk,q=(z-Zz)/sk;return[(p-q)*.7071*F,(p+q)*.7071]},swi=(a,b)=>{a*=F*sk;b*=sk;return[X+(a+b)*.7071,Zz+(b-a)*.7071]};
     if(!idzie&&Z.ruch===0){Z.faza=0}else if(idzie)Z.faza+=Math.min(dl,.6)/sk/KROK;
@@ -60,19 +60,19 @@ const TXL={};window.lalka=(H,mats,farba,stroj)=>{
       if(!k.po){const q=kolano(k.bi,[k.ko[0],k.st[1],k.ko[1]],k.l1,k.l2,[-.707,Z.back?-.707:.707]),z=rz(...q.k);k.po=[k.J[1][0]-z[0],k.J[1][1]-z[1]]}
       const e=mix(1,.35,w);kn=[kn[0]+k.po[0]*e,kn[1]+k.po[1]*e];
       if(!idzie&&Z.ruch===0&&Z.gar<.02){an=[k.J[2][0],k.J[2][1]];kn=[k.J[1][0]+ciez*.5,k.J[1][1]]}
-      if(ride){const q=(i?1:-1);kn=[k.J[1][0]+q*.12-.1,k.J[1][1]+.32];an=[k.J[2][0]+q*.1+.02,k.J[2][1]+.2]}
+      if(ride){const z=Z.back?-1:1,bl=i===(Z.back?0:1),o=(bl?1:-1)*.46,p=(l,f,d,q)=>rz(l*(f*-.707+q*z*.707),l*(f*z*.707+q*.707),-l*d),a=p(k.l1,.62,.64,o),b=p(k.l2,-.16,.97,.05);kn=[k.J[0][0]+a[0],k.J[0][1]+a[1]];an=[kn[0]+b[0],kn[1]+b[1]]}
       J[i]=[h2,kn,an];AN[i]=(f.pi||0)*w*(hd[0]<0?-1:1)*-1*Math.min(1,Math.abs(hd[0])*1.15+.12)*(ride?0:1)}
     // tułów: pochylenie w stronę ruchu, skręt barków, oddech, głowa patrzy przed siebie
     const poch=w*hd[0]*-.085+spok*ciez*.35,cp=Math.cos(poch),sp=Math.sin(poch),px=v.bx,py=v.pas,wyp=wypad*.14;
     const tul=(x,y,gl0,gora)=>{x+=wyp*hd[0]*gora;const X1=x-px,Y1=y-py;let a=px+X1*cp-Y1*sp+bx,b=py+X1*sp+Y1*cp+by*COS;b+=(gora*.018*oddech*spok);a+=X1*gora*.02*oddech*spok+X1*gora*-.03*Math.abs(ram);return[a,b]};
     const glo=spok*Math.sin(Z.t*.47)*.05+spok*Math.max(0,Math.sin(Z.t*.21)-.8)*.3-poch*.6+ram*.02,cg=Math.cos(glo),sg=Math.sin(glo);
-    const po=G[n].attributes.position.array,pr=1/SIN,put=(i,x,y)=>{const Y1=y*ST,d=world&&!ride?Math.max(.1,(-Y1+.05)*pr):0;po[i*3]=x*F;po[i*3+1]=Y1+d*SIN;po[i*3+2]=d*COS};
+    const po=G[n].attributes.position.array,pr=1/SIN,put=(i,x,y)=>{const Y1=y*ST,d=ride?.6:world?Math.max(.1,(-Y1+.05)*pr):0;po[i*3]=x*F;po[i*3+1]=Y1+d*SIN;po[i*3+2]=d*COS};
     const kr=[0,1].map(i=>[J[i][1][0]-v.nogi[i].J[1][0],J[i][1][1]-v.nogi[i].J[1][1]]),pn=v.nogi.map(k=>k.J[1][0]);
     for(let i=v.t[0],q=0;i<v.t[1];i++,q+=3){let x=v.P[i*2],y=v.P[i*2+1];const fa=v.tw[q],h=v.tw[q+1],go=v.tw[q+2];if(h>0){const a=x-v.kark[0],b=y-v.kark[1];x=mix(x,v.kark[0]+a*cg-b*sg,h);y=mix(y,v.kark[1]+a*sg+b*cg,h)}
       let[a,b]=tul(x,y,h,go);if(fa>0){const k=cl((x-pn[0])/(pn[1]-pn[0]),0,1),e=fa*fa;a+=mix(kr[0][0],kr[1][0],k)*.42*e+Math.sin(Z.t*2.3+x*5)*.008*e;b+=Math.max(0,mix(kr[0][1],kr[1][1],k))*.4*e+Math.abs(ram)*.02*e}put(i,a,b)}
     const zgin=(k,j,ost)=>{const R=k.J,A1=kosc(R[0],R[1],j[0],j[1]),B1=kosc(R[1],R[2],j[1],j[2]);let C1=null;if(ost!==undefined){const c=Math.cos(ost),d=Math.sin(ost),T=k.T,q=ost?1:0;C1=(x,y)=>{const a=x-R[2][0],b=y-R[2][1];return[j[2][0]+a*c-b*d,j[2][1]+a*d+b*c]}}
       for(let i=k.r[0],q=0;i<k.r[1];i++,q+=3){const x=v.P[i*2],y=v.P[i*2+1],a=A1(x,y),b=B1(x,y),W=k.W;let X1=a[0]*W[q]+b[0]*W[q+1],Y1=a[1]*W[q]+b[1]*W[q+1];if(C1){const c=C1(x,y);X1+=c[0]*W[q+2];Y1+=c[1]*W[q+2]}put(i,X1,Y1)}return[A1,B1]};
-    for(let i=0;i<2;i++)zgin(v.nogi[i],J[i],AN[i]);
+    for(let i=0;i<2;i++){zgin(v.nogi[i],J[i],AN[i]);if(ride&&i===(Z.back?1:0)){const k=v.nogi[i];for(let j=k.r[0];j<k.r[1];j++)put(j,...J[i][0])}} // dalsza noga jeźdźca jest za koniem
     // ręce: przeciwnie do nóg, z ugięciem w łokciu; w walce ręka z mieczem unosi się i tnie
     const mieczR=Z.back?0:1;for(let i=0;i<2;i++){const k=v.rece[i],R=k.J,b0=tul(R[0][0],R[0][1],0,1);const kk=i?-kol:kol;let th=(-kk*.46-.06)*w+spok*(Math.sin(Z.t*1.1+i*1.7)*.035),lo=w*(.5-.3*kk)+spok*(.03+.03*Math.sin(Z.t*.9+i));
       const uzbr=o.bron&&i===mieczR;if(uzbr){th=th*.6-.1*w;lo*=.55}else if(o.bron&&o.tarcza){th*=.45;lo=mix(lo,.75,.6*w)}
@@ -86,8 +86,8 @@ const TXL={};window.lalka=(H,mats,farba,stroj)=>{
     // dalsza noga pod spodem; ręka oddalona od widza chowa się za tułowiem, gdy idzie bokiem
     const kol0=N1[0][1]>N1[1][1]?1:0;s.geometry.setIndex(v.ord[kol0+Z.tyl[0]*2+Z.tyl[1]*4]);
     // cień: ta sama sylwetka położona na ziemi
-    cien.visible=world&&!ride;if(cien.visible){const c=cien.geometry.attributes.position.array;for(let i=0;i<c.length/3;i++){const d=po[i*3+2],y=(po[i*3+1]-d/COS*SIN)*COS;const yy=y;c[i*3]=po[i*3]+Math.max(0,yy)*.42;c[i*3+1]=.045;c[i*3+2]=yy>0?-yy*.34:-yy/SIN}cien.geometry.attributes.position.needsUpdate=true}
+    cien.visible=world;if(cien.visible){const wz=(Z.nad||0)*COS,c=cien.geometry.attributes.position.array;for(let i=0;i<c.length/3;i++){const d=po[i*3+2],y=(po[i*3+1]-d/COS*SIN)*COS;const yy=y+wz;c[i*3]=po[i*3]+Math.max(0,yy)*.42;c[i*3+1]=.045-(Z.nad||0);c[i*3+2]=yy>0?-yy*.34:-yy/SIN}cien.geometry.attributes.position.needsUpdate=true}
     slady.forEach((q,i)=>{q.visible=world&&!ride;if(!q.visible)return;const h=st[i].y*w,c=N1[i];q.position.set(c[0]*F,.052,c[1]);q.scale.set(.62+h*.5,1,.5+h*.5);q.material.opacity=Math.max(.12,.62-h*1.3)});
-    Z.wys=podsk};
+    Z.wys=podsk;Z.biodro=[(v.nogi[0].J[0][0]+v.nogi[1].J[0][0])/2,(v.nogi[0].J[0][1]+v.nogi[1].J[0][1])/2]};
   return Z};
 }
