@@ -15,9 +15,9 @@ const zrob=(id,mats,skala)=>{const o=O[id],p=OP[id],root=new THREE.Group(),h=new
   const klatka=k=>{if(k===kl)return;kl=k;for(let i=0;i<4;i++){uv.setX(i,(k+U0[i*2])/K);cu.setX(i,uv.getX(i))}uv.needsUpdate=cu.needsUpdate=true};klatka(0);
   return{root,body:h,wys:wy+(p.lot||0),szer:w,h:p.H*(p.b?1:1.05)+(p.lot||0),t:id.length*1.3,malowany:1,atak(){stan='a';czas=.75},traf(){stan='t';czas=.6},szykuj(v){drz=!!v},
     pose(dt){this.t+=dt;zegar+=dt;const swiat=root.parent&&root.parent.type!=='Scene',cam=swiat?Math.PI/4:0,r=root.rotation.y-cam,flip=Math.sin(r)>.02&&swiat?-1:1,st=swiat?1.167:1;
-      if(czas>0){czas-=dt;if(czas<=0)stan=''}const c=p.co,q=zegar%(c[0]+c[1]);klatka(stan==='a'?2:stan==='t'?3:drz||(!calm&&q>c[0])?1:0);
+      if(czas>0){czas-=dt;if(czas<=0)stan=''}const c=p.co,q=zegar%(c[0]+c[1]);klatka(stan==='a'?2:stan==='t'?3:this.bieg?(zegar/.17|0)%2:drz||(!calm&&q>c[0])?1:0);
       const od=stan==='t'?Math.sin(Math.max(0,czas)/.6*Math.PI):0,ud=stan==='a'?Math.sin(Math.max(0,czas)/.75*Math.PI):0,dech=calm?0:Math.sin(this.t*2)*.012;
-      s.scale.set(w*flip*(1-dech*.6+ud*.06),wy*st*(1+dech+ud*.03),1);s.position.set((swiat?(.5-o.x)*w*flip:0)+(od*.28-ud*.34)*flip+(drz&&!calm?Math.sin(this.t*46)*.045:0),(p.lot||0)*(1+(calm?0:Math.sin(this.t*2.1)*.13))-o.d/o.h*p.H*st,0);
+      s.scale.set(w*flip*(1-dech*.6+ud*.06),wy*st*(1+dech+ud*.03),1);s.position.set((swiat?(.5-o.x)*w*flip:0)+(od*.28-ud*.34)*flip+(drz&&!calm?Math.sin(this.t*46)*.045:0),(this.bieg&&!calm&&!p.lot?Math.abs(Math.sin(this.t*11))*.13:0)+(p.lot||0)*(1+(calm?0:Math.sin(this.t*2.1)*.13))-o.d/o.h*p.H*st,0);
       m.emissive.setRGB(1+od*1.6+(drz?.5+.5*Math.sin(this.t*9):0),1+od*.5,1+od*.5);
       const e=swiat?p.H*.045/.52:0;s.position.z=e;cien.visible=swiat;if(swiat){const cx=s.position.x,hw=w/2*flip,L=p.H*.42,z=-p.H*.3;cp.setXYZ(0,cx-hw+L,0,z);cp.setXYZ(1,cx+hw+L,0,z);cp.setXYZ(2,cx-hw,0,0);cp.setXYZ(3,cx+hw,0,0);cp.needsUpdate=true;cien.position.set(0,.05,e+o.d/o.h*p.H)}h.rotation.y=cam-root.rotation.y}}};
 const beast=POSTACIE.beast,foe=POSTACIE.foe;

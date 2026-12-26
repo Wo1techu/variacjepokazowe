@@ -82,7 +82,7 @@ const zadania=(b,nr,bl)=>{const t=b.t2[nr],n=t.z.length,kr=mie(t.z.map((z,i)=>({
 
 /* ---------- zdania z poznanych słów ---------- */
 const START=['casa','porta','pane','gatto','cane','libro','tavolo','mare','chiave','mela'];
-K.znane=()=>{const k=Z.known().filter(id=>W[id].g);return k.length<6?[...new Set([...k,...START])]:k};
+K.znane=()=>{const k=Z.known().filter(id=>W[id].g&&!W[id].b);return k.length<6?[...new Set([...k,...START])]:k};
 const zgodny=(a,g)=>ODMIANA.forma(a,g,0);
 // układa nowe zdanie ze wzoru; wynik ma id użytych rzeczy, żeby zaliczyć im powtórkę
 M.nowe=()=>{const zn=new Set(K.znane()),R=ZDANIA.RZ.filter(r=>zn.has(r[0]));for(let pr0=0;pr0<30;pr0++){let[tg,wi,wp]=los(ZDANIA.WZ),c=mie(R.filter(r=>[...r[3]].some(x=>tg.includes(x)))),dw=wi.includes('&');if(c.length<(dw?2:1))continue;

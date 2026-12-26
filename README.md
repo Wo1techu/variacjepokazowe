@@ -14,6 +14,8 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/tresc.js` | Pierwsze fiszki (lekcje 1–2) i zamiana treści na dane gry |
 | `gra/slowa.js` | Słówka, odmiana czasowników i liczby do gier |
 | `gra/rzeczy.js` | Słówka do klikania w świecie i w kreatorze bohatera |
+| `gra/wiecej.js` | 239 słów spoza mapy (czynności, cechy, ludzie, ciało, czas), 102 zwroty i 40 pytań z odpowiedziami |
+| `gra/zadania.js` | Dodatkowe zadania walki i gry w zwroty: litery, zwrot, odpowiedź, przeciwieństwo, liczba, intruz, pamięć, nowe słowo |
 | `gra/dziennik.js` | Klikanie w rzeczy, dziennik słówek, prośby mieszkańców, kreator bohatera |
 | `gra/stan.js` | Zapis, powtórki, poziomy i kod do przenoszenia zapisu |
 | `gra/ui.js`, `gra/styl.css` | Okna, lekcje, pojedynki, gry, mapa |
@@ -21,7 +23,7 @@ Strona nie wymaga budowania. Lokalnie: `python3 -m http.server`, potem http://lo
 | `gra/farby.js` | Faktury, liście, filtr obrazu i ramy okien |
 | `gra/malowane.js`, `gra/obrazy.js`, `gra/ludzie.js` | Malowane Ortisei i Wenecja: obrazy domów, rzeczy, zwierząt i ludzi ustawione w miejscu brył |
 | `gra/lalka.js`, `gra/lalka_obrazy.js` | Bohater jako lalka ze stawami: stopa oparta o ziemię stoi w jednym miejscu mapy, ręce i tułów pracują osobno |
-- `gra/kon.js`, `gra/kon_obrazy.js`: malowany koń pod siodłem, widok z przodu i z tyłu, nogi zginane w stawach (obrazy składa skrypt kon.py)
+| `gra/kon.js`, `gra/kon_obrazy.js` | Malowany koń pod siodłem: widok z przodu i z tyłu, nogi zginane w stawach (obrazy składa kon.py) |
 | `gra/glos.js`, `gra/glosy.js`, `gra/glosy/*.mp3` | Głosy lektorów (ElevenLabs): odtwarzacz, indeks „tekst → plik, początek, długość” i nagrania. Ceny powyżej stu, opis bohatera i część czasów składa się z kawałków. Tekst bez nagrania czyta włoski głos przeglądarki, jeśli jest. Zmiana włoskiego zdania w treści wymaga nowego nagrania |
 | `gra/miejsca.js`, `gra/stwory.js` | Zamek, ogród, lochy, przedmioty i stwory |
 | `gra/wnetrza.js` | Izby za drzwiami domów: siedem rodzajów wnętrz |
